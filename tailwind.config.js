@@ -1,6 +1,12 @@
 const {
   withParleyColors,
   parleyBoxShadow,
+  parleyBorderRadius,
+  parleySpacing,
+  parleyScreens,
+  parleyZIndex,
+  parleyFontSize,
+  parleyFontFamily,
   parleyThemePlugin,
 } = require('./tokens/theme');
 
@@ -98,6 +104,12 @@ module.exports = {
       },
     }),
     extend: {
+      borderRadius: parleyBorderRadius,
+      spacing: parleySpacing,
+      screens: parleyScreens,
+      zIndex: parleyZIndex,
+      fontSize: parleyFontSize,
+      fontFamily: parleyFontFamily,
       boxShadow: {
         ...parleyBoxShadow,
         'button-normal': '0px 1px 2px rgba(10, 12.67, 18, 0.05)',

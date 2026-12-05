@@ -157,11 +157,72 @@ function parleyThemePlugin({ addBase }) {
   });
 }
 
+const entries = (family, rename = (name) => name) =>
+  Object.fromEntries(
+    family.tokens.map((token) => [rename(token.name), token.value]),
+  );
+
+/**
+ * Radii. Named `parley-*` so Tailwind's own `rounded-sm/md/lg/xl/full` keep their values until
+ * every component has moved to Parley.
+ */
+const parleyBorderRadius = entries(tokens.radius, (name) =>
+  name.replace(/^radius-/, 'parley-'),
+);
+
+const BREAKPOINT = /^breakpoint-/;
+
+/** Size tokens and layout lengths, under their Parley names (`h-control-md`, `w-sidebar-width`). */
+const parleySpacing = {
+  ...entries(tokens.size),
+  ...entries({
+    tokens: tokens.layout.tokens.filter(
+      (token) => !BREAKPOINT.test(token.name),
+    ),
+  }),
+};
+
+/** Breakpoints as responsive variants: `medium:` and `expanded:`. */
+const parleyScreens = Object.fromEntries(
+  tokens.layout.tokens
+    .filter((token) => BREAKPOINT.test(token.name))
+    .map((token) => [token.name.replace(BREAKPOINT, ''), token.value]),
+);
+
+/** z-index layers: `z-sticky`, `z-overlay`, `z-modal`, `z-toast`. */
+const parleyZIndex = entries(tokens.zIndex, (name) => name.replace(/^z-/, ''));
+
+/** Text styles, one utility each (`text-body`): size, line height, weight, letter spacing. */
+const parleyFontSize = Object.fromEntries(
+  tokens.type.groups.flatMap((group) =>
+    group.styles.map((style) => [
+      style.name,
+      [
+        style.fontSize,
+        {
+          lineHeight: style.lineHeight,
+          fontWeight: String(style.fontWeight),
+          ...(style.letterSpacing && { letterSpacing: style.letterSpacing }),
+        },
+      ],
+    ]),
+  ),
+);
+
+/** Font families: `font-display`, `font-sans`, `font-mono`. */
+const parleyFontFamily = { ...tokens.type.families };
+
 module.exports = {
   tokens,
   themeVariables,
   parleyColors,
   withParleyColors,
   parleyBoxShadow,
+  parleyBorderRadius,
+  parleySpacing,
+  parleyScreens,
+  parleyZIndex,
+  parleyFontSize,
+  parleyFontFamily,
   parleyThemePlugin,
 };

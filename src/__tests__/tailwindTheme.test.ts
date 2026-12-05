@@ -211,3 +211,120 @@ describe('old tokens keep their values', () => {
     );
   });
 });
+
+describe('Parley static tokens', () => {
+  const resolvedTheme = resolved.theme as unknown as Record<
+    string,
+    Record<string, unknown>
+  >;
+  const compile = async (classes: string) => {
+    const { css } = await postcss([
+      tailwindcss({
+        ...tailwindConfig,
+        content: [{ raw: classes, extension: 'html' }],
+      }),
+    ]).process('@tailwind utilities;', { from: undefined });
+    return css.replace(/\s+/g, ' ');
+  };
+
+  it('has every radius as rounded-parley-*', () => {
+    for (const token of tokens.radius.tokens) {
+      expect(
+        resolvedTheme.borderRadius[token.name.replace(/^radius-/, 'parley-')],
+      ).toBe(token.value);
+    }
+  });
+
+  it('has every size and layout length under its Parley name', () => {
+    const lengths = [...tokens.size.tokens, ...tokens.layout.tokens].filter(
+      (token) => !token.name.startsWith('breakpoint-'),
+    );
+    expect(lengths).toHaveLength(16);
+    for (const token of lengths) {
+      expect([token.name, resolvedTheme.spacing[token.name]]).toEqual([
+        token.name,
+        token.value,
+      ]);
+    }
+  });
+
+  it('adds the breakpoints as medium and expanded, keeping the defaults', () => {
+    expect(resolvedTheme.screens).toMatchObject({
+      medium: '768px',
+      expanded: '1200px',
+      sm: '640px',
+      md: '768px',
+    });
+  });
+
+  it('has the z-index layers', () => {
+    expect(resolvedTheme.zIndex).toMatchObject({
+      sticky: '10',
+      overlay: '100',
+      modal: '200',
+      toast: '300',
+    });
+  });
+
+  it('keeps Tailwind spacing equal to the Parley spacing scale', () => {
+    for (const token of tokens.spacing.tokens) {
+      const step = token.name.replace(/^space-/, '');
+      const px = parseFloat(String(resolvedTheme.spacing[step])) * 16;
+      expect([token.name, `${px}px`]).toEqual([token.name, token.value]);
+    }
+  });
+
+  it('has every text style with size, line height, weight and letter spacing', () => {
+    const styles = tokens.type.groups.flatMap((group) => group.styles);
+    expect(styles).toHaveLength(10);
+    for (const style of styles) {
+      expect([style.name, resolvedTheme.fontSize[style.name]]).toEqual([
+        style.name,
+        [
+          style.fontSize,
+          {
+            lineHeight: style.lineHeight,
+            fontWeight: String(style.fontWeight),
+            ...(style.letterSpacing && { letterSpacing: style.letterSpacing }),
+          },
+        ],
+      ]);
+    }
+  });
+
+  it('has the Parley font families', () => {
+    expect(resolvedTheme.fontFamily).toMatchObject(tokens.type.families);
+  });
+
+  it('emits the static utilities in the generated CSS', async () => {
+    const css = await compile(
+      'text-body text-overline xl:block rounded-parley-lg h-control-md size-avatar-lg w-sidebar-width max-w-content-max min-h-touch-min z-modal p-16 text-display font-display medium:flex expanded:hidden',
+    );
+    expect(css).toContain('.rounded-parley-lg { border-radius: 18px }');
+    expect(css).toContain('.h-control-md { height: 40px }');
+    expect(css).toContain('.size-avatar-lg { width: 56px; height: 56px }');
+    expect(css).toContain('.w-sidebar-width { width: 320px }');
+    expect(css).toContain('.max-w-content-max { max-width: 720px }');
+    expect(css).toContain('.min-h-touch-min { min-height: 44px }');
+    expect(css).toContain('.z-modal { z-index: 200 }');
+    expect(css).toContain('.p-16 { padding: 4rem }');
+    expect(css).toContain(
+      '.text-display { font-size: 32px; line-height: 38px; letter-spacing: -0.02em; font-weight: 700 }',
+    );
+    expect(css).toContain(
+      '.font-display { font-family: "Bricolage Grotesque", "Be Vietnam Pro", system-ui, sans-serif }',
+    );
+    expect(css).toContain('@media (min-width: 768px) { .medium\\:flex');
+    expect(css).toContain('@media (min-width: 1200px) { .expanded\\:hidden');
+    expect(css).toContain(
+      '.text-body { font-size: 15px; line-height: 22px; font-weight: 400 }',
+    );
+    expect(css).toContain(
+      '.text-overline { font-size: 11px; line-height: 14px; letter-spacing: 0.04em; font-weight: 600 }',
+    );
+    // Breakpoints are ordered by width, so xl: (1280px) still wins over expanded: (1200px).
+    expect(css.indexOf('.expanded\\:hidden')).toBeLessThan(
+      css.indexOf('.xl\\:block'),
+    );
+  });
+});

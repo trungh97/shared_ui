@@ -1,0 +1,54 @@
+import { Meta } from '@storybook/blocks';
+import { TokenTable } from './TokenTable';
+
+<Meta title="Foundations/Tokens" />
+
+# Parley tokens
+
+Every Parley design token, as a Tailwind utility. Colours and shadows switch with the theme: set
+`data-theme="light"` or `data-theme="dark"` on the root element, or leave it off to follow the
+operating system. In Storybook the **Theme** control in the toolbar does this for every story and
+for this page. The Light and Dark samples below always show both themes.
+
+Copied from the Parley design system (`project/tokens.json`, version `1795491478-82fe`) into
+`tokens/parley.json`. Load the fonts once with `import 'shared-ui/fonts.css'`.
+
+Where a Parley name overlaps a Tailwind default, the Parley token uses a `parley-` infix
+(`rounded-parley-md`, `shadow-parley-md`), so the defaults keep their values until every
+component has moved to Parley.
+
+## Colour
+
+<TokenTable family="color" />
+
+## Shadow
+
+<TokenTable family="shadow" />
+
+## Typography
+
+<TokenTable family="fonts" />
+
+<TokenTable family="type" />
+
+## Spacing
+
+Parley spacing is Tailwind's spacing scale: `space-4` is `p-4`, `gap-4`, `m-4` and so on.
+
+<TokenTable family="spacing" />
+
+## Radius
+
+<TokenTable family="radius" />
+
+## Size
+
+<TokenTable family="size" />
+
+## Layout
+
+<TokenTable family="layout" />
+
+## Layers
+
+<TokenTable family="zIndex" />

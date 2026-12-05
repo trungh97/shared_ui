@@ -1,0 +1,19 @@
+<!-- Parley fonts (same as shared-ui/fonts.css) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..700&display=swap"
+/>
+<style>
+  /* Canvas follows the Parley theme; surface is #FFFFFF in light, as before. */
+  body {
+    background-color: rgb(var(--color-surface));
+  }
+  /* Storybook only: native text follows the OS when the toolbar is on "Follow the OS". */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+      color-scheme: dark;
+    }
+  }
+</style>

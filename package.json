@@ -9,7 +9,8 @@
   "exports": {
     ".": "./dist/index.js",
     "./components": "./dist/components/*",
-    "./tailwind.config.js": "./tailwind.config.js"
+    "./tailwind.config.js": "./tailwind.config.js",
+    "./fonts.css": "./fonts.css"
   },
   "scripts": {
     "build:js": "webpack --mode production",
@@ -117,6 +118,8 @@
     "dist/components/**/*",
     "dist/utils/**/*",
     "dist/index.d.ts",
-    "tailwind.config.js"
+    "tailwind.config.js",
+    "tokens/**/*",
+    "fonts.css"
   ]
 }

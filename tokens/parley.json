@@ -1,0 +1,534 @@
+{
+  "name": "Parley",
+  "version": 1,
+  "color": {
+    "themes": [
+      { "id": "light", "name": "Light" },
+      { "id": "dark", "name": "Dark" }
+    ],
+    "tokens": [
+      {
+        "name": "bg",
+        "value": { "light": "#F6F8F7", "dark": "#0C1413" },
+        "usage": "App ground: the navigation rail, the conversation list column, auth pages. Never put body text straight on a colour other than bg, surface, surface-raised or fill."
+      },
+      {
+        "name": "surface",
+        "value": { "light": "#FFFFFF", "dark": "#131D1B" },
+        "usage": "The chat pane, cards, list groups, the mobile tab bar and headers."
+      },
+      {
+        "name": "surface-raised",
+        "value": { "light": "#FFFFFF", "dark": "#1B2826" },
+        "usage": "Anything that floats: menus, popovers, dialogs, bottom sheets. Always paired with shadow-md or shadow-lg."
+      },
+      {
+        "name": "fill",
+        "value": { "light": "#EEF2F0", "dark": "#1E2B28" },
+        "usage": "Quiet fill: search fields, the composer field, chips, skeletons, hovered rows, the segmented control track."
+      },
+      {
+        "name": "fill-hover",
+        "value": { "light": "#E3EAE7", "dark": "#283733" },
+        "usage": "Hover and pressed state of anything already filled with fill."
+      },
+      {
+        "name": "border",
+        "value": { "light": "#DCE3E0", "dark": "#26332F" },
+        "usage": "Hairline dividers between panes and list rows. Decorative only; it does not meet 3:1."
+      },
+      {
+        "name": "border-strong",
+        "value": { "light": "#7C8A86", "dark": "#6B7B76" },
+        "usage": "Borders that carry meaning: input outlines, secondary buttons, the off switch track, the sheet grip. 3:1 on surface and bg."
+      },
+      {
+        "name": "ink",
+        "value": { "light": "#10201D", "dark": "#E9F0EE" },
+        "usage": "Primary text and icons on bg, surface, surface-raised, fill, brand-soft and bubble-in."
+      },
+      {
+        "name": "ink-muted",
+        "value": { "light": "#4A5A56", "dark": "#A9B8B3" },
+        "usage": "Secondary text: message previews, descriptions, inactive nav icons. Reads on bg, surface, surface-raised, fill and brand-soft."
+      },
+      {
+        "name": "ink-subtle",
+        "value": { "light": "#5F6E69", "dark": "#8A9A95" },
+        "usage": "Tertiary text: timestamps, placeholders, day separators, delivery status. Reads on bg, surface, surface-raised and fill. On brand-soft use ink-muted instead."
+      },
+      {
+        "name": "brand",
+        "value": { "light": "#0F766E", "dark": "#3CC2B5" },
+        "usage": "Lagoon. Primary buttons, the send button, the on switch, links' underline. One primary action per view."
+      },
+      {
+        "name": "brand-hover",
+        "value": { "light": "#0B5F59", "dark": "#5AD1C5" },
+        "usage": "Hover state of brand fills."
+      },
+      {
+        "name": "brand-pressed",
+        "value": { "light": "#084C47", "dark": "#2FA99D" },
+        "usage": "Pressed state of brand fills."
+      },
+      {
+        "name": "brand-soft",
+        "value": { "light": "#D7EFEC", "dark": "#12332F" },
+        "usage": "Selected state: the active conversation row, the active nav item, the input focus halo, name-avatar background."
+      },
+      {
+        "name": "brand-text",
+        "value": { "light": "#0B5F59", "dark": "#6FDACE" },
+        "usage": "Brand colour as text or icon: links, ghost buttons, active nav labels. Reads on bg, surface, surface-raised and brand-soft."
+      },
+      {
+        "name": "on-brand",
+        "value": { "light": "#FFFFFF", "dark": "#04201D" },
+        "usage": "Text and icons on brand, brand-hover and brand-pressed. Dark in the dark theme because brand lightens there."
+      },
+      {
+        "name": "accent",
+        "value": { "light": "#F5A524", "dark": "#F5B13D" },
+        "usage": "Marigold. Only for things waiting for you: unread counts, mention markers, the unread divider. Never a button colour."
+      },
+      {
+        "name": "on-accent",
+        "value": { "light": "#231400", "dark": "#231400" },
+        "usage": "Text on accent."
+      },
+      {
+        "name": "bubble-in",
+        "value": { "light": "{fill}", "dark": "{fill}" },
+        "usage": "Background of received messages. Text on it is ink."
+      },
+      {
+        "name": "bubble-out",
+        "value": { "light": "{brand}", "dark": "#0F766E" },
+        "usage": "Background of your own messages. Stays deep Lagoon in the dark theme so a long thread does not glare."
+      },
+      {
+        "name": "on-bubble-out",
+        "value": { "light": "#FFFFFF", "dark": "#FFFFFF" },
+        "usage": "Text and links on bubble-out."
+      },
+      {
+        "name": "success",
+        "value": { "light": "#1E8E4E", "dark": "#3FBF74" },
+        "usage": "Online presence dot and success icons. A mark colour, not a text colour."
+      },
+      {
+        "name": "success-soft",
+        "value": { "light": "#DCF3E4", "dark": "#12301F" },
+        "usage": "Background of success tags and banners."
+      },
+      {
+        "name": "success-text",
+        "value": { "light": "#156B3A", "dark": "#6FD79A" },
+        "usage": "Success text on surface, bg and success-soft."
+      },
+      {
+        "name": "warning",
+        "value": { "light": "#C77700", "dark": "#F0A72E" },
+        "usage": "Away presence dot and warning icons. A mark colour, not a text colour."
+      },
+      {
+        "name": "warning-soft",
+        "value": { "light": "#FCEFD2", "dark": "#33250B" },
+        "usage": "Background of the reconnecting banner and warning tags."
+      },
+      {
+        "name": "warning-text",
+        "value": { "light": "#8A4B00", "dark": "#F5C067" },
+        "usage": "Warning text on surface, bg and warning-soft."
+      },
+      {
+        "name": "danger",
+        "value": { "light": "#C8321F", "dark": "#F0705C" },
+        "usage": "Destructive buttons, the error input border, failed-message icon."
+      },
+      {
+        "name": "danger-hover",
+        "value": { "light": "#A92917", "dark": "#F58A78" },
+        "usage": "Hover state of danger fills."
+      },
+      {
+        "name": "danger-soft",
+        "value": { "light": "#FBE4DF", "dark": "#3A1711" },
+        "usage": "Background of the offline banner and danger tags."
+      },
+      {
+        "name": "danger-text",
+        "value": { "light": "#A12515", "dark": "#F79A8A" },
+        "usage": "Error text and destructive menu items on surface, surface-raised, bg and danger-soft."
+      },
+      {
+        "name": "on-danger",
+        "value": { "light": "#FFFFFF", "dark": "#2A0A05" },
+        "usage": "Text on danger and danger-hover."
+      },
+      {
+        "name": "inverse",
+        "value": { "light": "#10201D", "dark": "#E9F0EE" },
+        "usage": "Toast background. The one surface that flips against the theme."
+      },
+      {
+        "name": "on-inverse",
+        "value": { "light": "#F6F8F7", "dark": "#10201D" },
+        "usage": "Text and icons on inverse."
+      },
+      {
+        "name": "focus",
+        "value": { "light": "#0F766E", "dark": "#6FDACE" },
+        "usage": "Keyboard focus ring: 2px solid, 2px offset, on every interactive element. 3:1 on bg, surface, fill and brand-soft."
+      },
+      {
+        "name": "scrim",
+        "value": {
+          "light": "rgba(8, 20, 18, 0.5)",
+          "dark": "rgba(0, 0, 0, 0.6)"
+        },
+        "usage": "Dimmed layer behind dialogs and bottom sheets."
+      }
+    ]
+  },
+  "type": {
+    "fonts": [],
+    "families": {
+      "display": "\"Bricolage Grotesque\", \"Be Vietnam Pro\", system-ui, sans-serif",
+      "sans": "\"Be Vietnam Pro\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+      "mono": "ui-monospace, \"Cascadia Code\", \"SF Mono\", Menlo, Consolas, monospace"
+    },
+    "groups": [
+      {
+        "name": "Display",
+        "family": "display",
+        "styles": [
+          {
+            "name": "display",
+            "fontSize": "32px",
+            "lineHeight": "38px",
+            "fontWeight": 700,
+            "letterSpacing": "-0.02em",
+            "sample": "Welcome back",
+            "usage": "Auth page titles and the 404 headline. One per screen."
+          },
+          {
+            "name": "title-lg",
+            "fontSize": "24px",
+            "lineHeight": "30px",
+            "fontWeight": 700,
+            "letterSpacing": "-0.01em",
+            "sample": "Chats",
+            "usage": "Mobile large titles (Chats, People, Settings) and the name on a profile."
+          },
+          {
+            "name": "title",
+            "fontSize": "20px",
+            "lineHeight": "26px",
+            "fontWeight": 600,
+            "sample": "New message",
+            "usage": "Dialog and sheet titles, desktop column titles, empty-state headlines."
+          }
+        ]
+      },
+      {
+        "name": "Text",
+        "family": "sans",
+        "styles": [
+          {
+            "name": "heading",
+            "fontSize": "16px",
+            "lineHeight": "22px",
+            "fontWeight": 600,
+            "sample": "Thảo Nguyễn",
+            "usage": "Conversation name in the chat header, section headings in settings."
+          },
+          {
+            "name": "body",
+            "fontSize": "15px",
+            "lineHeight": "22px",
+            "fontWeight": 400,
+            "sample": "Tối nay họp lúc 8 giờ nhé, mình gửi link sau.",
+            "usage": "Message text, input text, paragraphs. The default."
+          },
+          {
+            "name": "body-strong",
+            "fontSize": "15px",
+            "lineHeight": "22px",
+            "fontWeight": 600,
+            "sample": "Design review",
+            "usage": "Row titles with unread messages, emphasised words."
+          },
+          {
+            "name": "label",
+            "fontSize": "14px",
+            "lineHeight": "20px",
+            "fontWeight": 500,
+            "sample": "Sign in",
+            "usage": "Buttons, form labels, menu items, tabs."
+          },
+          {
+            "name": "caption",
+            "fontSize": "13px",
+            "lineHeight": "18px",
+            "fontWeight": 400,
+            "sample": "Seen by Minh and 2 others",
+            "usage": "Message previews in the list, hints, row descriptions, banners."
+          },
+          {
+            "name": "meta",
+            "fontSize": "12px",
+            "lineHeight": "16px",
+            "fontWeight": 400,
+            "sample": "09:41",
+            "usage": "Timestamps and delivery status. Always tabular numerals."
+          },
+          {
+            "name": "overline",
+            "fontSize": "11px",
+            "lineHeight": "14px",
+            "fontWeight": 600,
+            "letterSpacing": "0.04em",
+            "sample": "TODAY",
+            "usage": "Day separators, list section labels, tab bar labels. Uppercase except in the tab bar."
+          }
+        ]
+      }
+    ]
+  },
+  "spacing": {
+    "tokens": [
+      {
+        "name": "space-1",
+        "value": "4px",
+        "usage": "Icon to its badge, gap between bubbles of one sender."
+      },
+      {
+        "name": "space-2",
+        "value": "8px",
+        "usage": "Icon to label, avatar to bubble, gap between buttons."
+      },
+      {
+        "name": "space-3",
+        "value": "12px",
+        "usage": "Row inner padding, avatar to text in list rows, bubble side padding."
+      },
+      {
+        "name": "space-4",
+        "value": "16px",
+        "usage": "Screen gutter on compact, pane padding, gap between message groups."
+      },
+      {
+        "name": "space-5",
+        "value": "20px",
+        "usage": "Padding of headers on medium and expanded."
+      },
+      {
+        "name": "space-6",
+        "value": "24px",
+        "usage": "Dialog padding, gap between form fields groups."
+      },
+      {
+        "name": "space-8",
+        "value": "32px",
+        "usage": "Gap between sections of a settings or profile page."
+      },
+      {
+        "name": "space-10",
+        "value": "40px",
+        "usage": "Top and bottom padding of empty states."
+      },
+      {
+        "name": "space-12",
+        "value": "48px",
+        "usage": "Auth card vertical padding."
+      },
+      {
+        "name": "space-16",
+        "value": "64px",
+        "usage": "Page top margin on standalone pages (auth, 404) at expanded width."
+      }
+    ]
+  },
+  "radius": {
+    "tokens": [
+      {
+        "name": "radius-xs",
+        "value": "4px",
+        "usage": "The tail corner of a message bubble and of the logo mark. Nothing else."
+      },
+      {
+        "name": "radius-sm",
+        "value": "8px",
+        "usage": "Menu items, small buttons, skeleton lines, checkboxes."
+      },
+      {
+        "name": "radius-md",
+        "value": "12px",
+        "usage": "Buttons, inputs, list rows, menus, toasts, and group avatars (people are circles, groups are rounded squares)."
+      },
+      {
+        "name": "radius-lg",
+        "value": "18px",
+        "usage": "Message bubbles and grouped list cards."
+      },
+      {
+        "name": "radius-xl",
+        "value": "24px",
+        "usage": "Dialogs and the top corners of bottom sheets."
+      },
+      {
+        "name": "radius-full",
+        "value": "999px",
+        "usage": "Person avatars, badges, tags, the composer field, search fields, icon buttons, the segmented control."
+      }
+    ]
+  },
+  "shadow": {
+    "tokens": [
+      {
+        "name": "shadow-sm",
+        "value": {
+          "light": "0 1px 2px rgba(16, 32, 29, 0.08)",
+          "dark": "0 1px 2px rgba(0, 0, 0, 0.4)"
+        },
+        "usage": "The selected segment of a segmented control."
+      },
+      {
+        "name": "shadow-md",
+        "value": {
+          "light": "0 4px 12px rgba(16, 32, 29, 0.1), 0 1px 3px rgba(16, 32, 29, 0.08)",
+          "dark": "0 6px 16px rgba(0, 0, 0, 0.5)"
+        },
+        "usage": "Menus, popovers, toasts."
+      },
+      {
+        "name": "shadow-lg",
+        "value": {
+          "light": "0 16px 40px rgba(16, 32, 29, 0.18)",
+          "dark": "0 20px 48px rgba(0, 0, 0, 0.6)"
+        },
+        "usage": "Dialogs and bottom sheets, over scrim."
+      }
+    ]
+  },
+  "size": {
+    "tokens": [
+      {
+        "name": "control-sm",
+        "value": "32px",
+        "usage": "Small buttons and segmented items. Pointer-only contexts on medium and expanded."
+      },
+      {
+        "name": "control-md",
+        "value": "40px",
+        "usage": "Default height of buttons and inputs on medium and expanded."
+      },
+      {
+        "name": "control-lg",
+        "value": "48px",
+        "usage": "Buttons and inputs on compact, and on auth pages at every width."
+      },
+      {
+        "name": "touch-min",
+        "value": "44px",
+        "usage": "Smallest tappable area on compact and on native. Pad smaller visuals up to it."
+      },
+      {
+        "name": "icon-md",
+        "value": "20px",
+        "usage": "Default icon box. 24px in the tab bar and navigation rail."
+      },
+      {
+        "name": "avatar-xs",
+        "value": "24px",
+        "usage": "Seen-by stacks, inline mentions."
+      },
+      {
+        "name": "avatar-sm",
+        "value": "32px",
+        "usage": "Beside message bubbles, in menus."
+      },
+      {
+        "name": "avatar-md",
+        "value": "40px",
+        "usage": "Chat header, contact rows, the navigation rail."
+      },
+      {
+        "name": "avatar-lg",
+        "value": "56px",
+        "usage": "Conversation rows on compact, member lists."
+      },
+      {
+        "name": "avatar-xl",
+        "value": "96px",
+        "usage": "Profile and conversation-info headers."
+      }
+    ]
+  },
+  "layout": {
+    "tokens": [
+      {
+        "name": "breakpoint-medium",
+        "value": "768px",
+        "usage": "From here: navigation rail plus conversation list plus chat, side by side. Below it is compact: one pane at a time with a bottom tab bar."
+      },
+      {
+        "name": "breakpoint-expanded",
+        "value": "1200px",
+        "usage": "From here the info panel can sit open beside the chat instead of covering it."
+      },
+      {
+        "name": "rail-width",
+        "value": "72px",
+        "usage": "Navigation rail on medium and expanded."
+      },
+      {
+        "name": "sidebar-width",
+        "value": "320px",
+        "usage": "Conversation list column on medium and expanded."
+      },
+      {
+        "name": "panel-width",
+        "value": "340px",
+        "usage": "Info panel (profile, group details) on expanded."
+      },
+      {
+        "name": "header-height",
+        "value": "60px",
+        "usage": "Chat header and column headers. 56px on compact."
+      },
+      {
+        "name": "tabbar-height",
+        "value": "56px",
+        "usage": "Bottom tab bar on compact, plus the bottom safe-area inset."
+      },
+      {
+        "name": "content-max",
+        "value": "720px",
+        "usage": "Max width of settings and profile content, and of the message column on very wide chat panes."
+      }
+    ]
+  },
+  "zIndex": {
+    "tokens": [
+      {
+        "name": "z-sticky",
+        "value": "10",
+        "usage": "Sticky headers, the composer, connection banners."
+      },
+      { "name": "z-overlay", "value": "100", "usage": "Menus and popovers." },
+      {
+        "name": "z-modal",
+        "value": "200",
+        "usage": "Scrim, dialogs, bottom sheets."
+      },
+      {
+        "name": "z-toast",
+        "value": "300",
+        "usage": "Toasts, above everything."
+      }
+    ]
+  }
+}

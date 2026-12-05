@@ -1,8 +1,20 @@
+const {
+  withParleyColors,
+  parleyBoxShadow,
+  parleyBorderRadius,
+  parleySpacing,
+  parleyScreens,
+  parleyZIndex,
+  parleyFontSize,
+  parleyFontFamily,
+  parleyThemePlugin,
+} = require('./tokens/theme');
+
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: ['./src/**/*.{js,jsx,ts,tsx}'],
   theme: {
-    colors: {
+    colors: withParleyColors({
       transparent: 'transparent',
       current: 'currentColor',
       gray: {
@@ -90,9 +102,16 @@ module.exports = {
           hover: '#0C63D4',
         },
       },
-    },
+    }),
     extend: {
+      borderRadius: parleyBorderRadius,
+      spacing: parleySpacing,
+      screens: parleyScreens,
+      zIndex: parleyZIndex,
+      fontSize: parleyFontSize,
+      fontFamily: parleyFontFamily,
       boxShadow: {
+        ...parleyBoxShadow,
         'button-normal': '0px 1px 2px rgba(10, 12.67, 18, 0.05)',
         'button-focus': '0px 0px 0px 4px #F4EBFF',
         'social-button-standard': '0px 1px 2px 0px rgba(10, 13, 18, 0.05)',
@@ -122,5 +141,5 @@ module.exports = {
       },
     },
   },
-  plugins: [],
+  plugins: [parleyThemePlugin],
 };

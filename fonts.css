@@ -1,0 +1,6 @@
+/*
+ * Parley fonts, hosted by Google Fonts: Be Vietnam Pro (sans, body) and Bricolage Grotesque
+ * (display). Google serves the Vietnamese subset through unicode-range.
+ * Import once in the app: `import 'shared-ui/fonts.css';`
+ */
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..700&display=swap');

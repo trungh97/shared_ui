@@ -117,6 +117,7 @@
     "dist/components/**/*",
     "dist/utils/**/*",
     "dist/index.d.ts",
-    "tailwind.config.js"
+    "tailwind.config.js",
+    "tokens/**/*"
   ]
 }

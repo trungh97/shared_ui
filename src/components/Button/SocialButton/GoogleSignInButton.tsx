@@ -1,39 +1,23 @@
 import { GoogleGrayIcon, GoogleIcon } from '@components/Icons';
-import { cva, VariantProps } from 'class-variance-authority';
-import React, { forwardRef, ReactElement } from 'react';
-import { Theme } from './types';
-
-const button = cva(
-  'shadow-social-button-standard border border-gray-300 rounded-lg font-semibold inline-flex justify-center items-center gap-3 focus:shadow-social-button-focus',
-  {
-    variants: {
-      theme: {
-        brand: ['bg-white', 'text-gray-700', 'text-base', 'hover:bg-gray-50'],
-        'color-with-brand': [
-          'bg-white',
-          'text-gray-700',
-          'text-base',
-          'hover:bg-gray-50',
-        ],
-        gray: ['bg-white', 'text-gray-700', 'text-base', 'hover:bg-gray-50'],
-      },
-      supportingText: {
-        false: ['p-2.5'],
-        true: ['px-4', 'py-2.5'],
-      },
-    },
-  },
-);
+import React, {
+  forwardRef,
+  type ButtonHTMLAttributes,
+  type ReactElement,
+} from 'react';
+import SocialSignInButton from './SocialSignInButton';
+import type { Theme } from './types';
 
 export interface GoogleSignInButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof button> {
+  extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
+  /** Picks the logo: colour (`brand`, `color-with-brand`) or `gray`. */
   theme?: Theme;
+  /** Show the label (default). Without it the button is icon-only. */
   supportingText?: boolean;
+  /** Replaces "Continue with Google". */
   customText?: string;
 }
 
-const icon: Record<Theme, ReactElement> = {
+const logo: Record<Theme, ReactElement> = {
   brand: <GoogleIcon />,
   'color-with-brand': <GoogleIcon />,
   gray: <GoogleGrayIcon />,
@@ -42,22 +26,15 @@ const icon: Record<Theme, ReactElement> = {
 const GoogleSignInButton = forwardRef<
   HTMLButtonElement,
   GoogleSignInButtonProps
->(
-  (
-    { className, theme = 'brand', supportingText = true, customText, ...props },
-    ref,
-  ) => {
-    return (
-      <button
-        className={button({ theme, supportingText, className })}
-        {...props}
-        ref={ref}
-      >
-        {icon[theme]}
-        {supportingText && <span>{customText || 'Continue with Google'}</span>}
-      </button>
-    );
-  },
-);
+>(({ theme = 'brand', customText, ...props }, ref) => (
+  <SocialSignInButton
+    ref={ref}
+    logo={logo[theme]}
+    label={customText || 'Continue with Google'}
+    {...props}
+  />
+));
+
+GoogleSignInButton.displayName = 'GoogleSignInButton';
 
 export default GoogleSignInButton;

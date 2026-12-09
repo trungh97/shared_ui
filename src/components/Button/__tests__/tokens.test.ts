@@ -2,7 +2,13 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 /** The button sources that must style with Parley tokens only (AC-3). */
-const SOURCES = ['Button.tsx', 'Spinner.tsx'];
+const SOURCES = [
+  'Button.tsx',
+  'Spinner.tsx',
+  'SocialButton/SocialSignInButton.tsx',
+  'SocialButton/GoogleSignInButton.tsx',
+  'SocialButton/FacebookSignInButton.tsx',
+];
 
 const FORBIDDEN: [string, RegExp][] = [
   ['a hex colour', /#[0-9a-fA-F]{3,8}\b/],

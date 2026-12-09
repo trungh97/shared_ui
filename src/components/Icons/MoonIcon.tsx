@@ -1,0 +1,9 @@
+import React from 'react';
+import { createIcon } from './createIcon';
+
+export const MoonIcon = createIcon(
+  'MoonIcon',
+  <path d="M20 14.5A8 8 0 1 1 9.5 4a7.5 7.5 0 0 0 10.5 10.5Z" />,
+);
+
+export default MoonIcon;

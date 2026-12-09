@@ -1,21 +1,9 @@
-import * as React from 'react';
-import { SVGProps } from 'react';
+import React from 'react';
+import { createIcon } from './createIcon';
 
-const FilterIcon = (props: SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width={24}
-    height={24}
-    fill="none"
-    {...props}
-  >
-    <path
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M22 3H2l8 9.46V19l4 2v-8.54L22 3Z"
-    />
-  </svg>
+export const FilterIcon = createIcon(
+  'FilterIcon',
+  <path d="M4 5h16l-6 7.5V19l-4 2v-8.5L4 5Z" />,
 );
+
 export default FilterIcon;

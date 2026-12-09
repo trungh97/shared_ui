@@ -1,21 +1,9 @@
-import * as React from 'react';
-import { SVGProps } from 'react';
+import React from 'react';
+import { createIcon } from './createIcon';
 
-export const SendIcon = (props: SVGProps<SVGSVGElement>) => (
-  <svg
-    xmlns="http://www.w3.org/2000/svg"
-    width={24}
-    height={24}
-    fill="none"
-    {...props}
-  >
-    <path
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      d="M22 2 11 13M22 2l-7 20-4-9M22 2 2 9l9 4"
-    />
-  </svg>
+export const SendIcon = createIcon(
+  'SendIcon',
+  <path d="M21 3 10.5 13.5M21 3l-6.5 18-4-7.5-7.5-4L21 3Z" />,
 );
+
 export default SendIcon;

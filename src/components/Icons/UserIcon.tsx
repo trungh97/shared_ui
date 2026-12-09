@@ -1,22 +1,12 @@
 import React from 'react';
+import { createIcon } from './createIcon';
 
-const UserIcon = (props: React.SVGProps<SVGSVGElement>) => {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={12}
-      height={12}
-      fill="none"
-      {...props}
-    >
-      <path
-        stroke="currentColor"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        d="M10 10.5v-1a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v1m6-7a2 2 0 1 1-4 0 2 2 0 0 1 4 0Z"
-      />
-    </svg>
-  );
-};
+export const UserIcon = createIcon(
+  'UserIcon',
+  <>
+    <circle cx="12" cy="8" r="4" />
+    <path d="M4.5 20.5a7.5 7.5 0 0 1 15 0" />
+  </>,
+);
 
 export default UserIcon;

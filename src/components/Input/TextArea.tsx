@@ -117,7 +117,7 @@ const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(
           />
           {variant === 'error' && (
             <span className={inputIcon()}>
-              <ErrorCircleIcon />
+              <ErrorCircleIcon size={16} className="text-error-500" />
             </span>
           )}
         </div>

@@ -122,7 +122,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           />
           {variant === 'error' && (
             <span className={inputIcon()}>
-              <ErrorCircleIcon />
+              <ErrorCircleIcon size={16} className="text-error-500" />
             </span>
           )}
           {icon && variant === 'trailing-icon' && (

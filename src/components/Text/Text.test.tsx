@@ -2,6 +2,7 @@ import '@testing-library/jest-dom';
 import { render, screen } from '@testing-library/react';
 import React, { createRef } from 'react';
 import { Text, type TextColor, type TextVariant } from '..';
+import { parleyTokens } from '@utils/parleyTokens';
 
 const VARIANTS: [TextVariant, string[]][] = [
   ['display', ['font-display', 'text-display']],
@@ -27,6 +28,13 @@ const COLORS: TextColor[] = [
 const classesOf = (el: HTMLElement) => el.className.split(/\s+/);
 
 describe('Text', () => {
+  it('offers exactly the Parley type styles, in scale order', () => {
+    const names = parleyTokens.type.groups.flatMap((group) =>
+      group.styles.map((style) => style.name),
+    );
+    expect(VARIANTS.map(([variant]) => variant)).toEqual(names);
+  });
+
   describe('variants', () => {
     it.each(VARIANTS)('%s uses its type style', (variant, classes) => {
       render(<Text variant={variant}>Hello</Text>);

@@ -28,7 +28,7 @@ const ModalWithTrigger = (args: ModalProps) => {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open modal</Button>
+      <Button onClick={() => setOpen(true)} label="Open modal" />
       <Modal
         {...args}
         open={open}

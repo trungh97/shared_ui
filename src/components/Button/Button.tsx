@@ -1,142 +1,156 @@
-import React, { forwardRef, ReactElement, isValidElement } from 'react';
-import { cva, type VariantProps } from 'class-variance-authority';
-import { buttonIcon } from './ButtonIcon';
-import { ButtonSize } from './types';
+import React, {
+  forwardRef,
+  useEffect,
+  type ButtonHTMLAttributes,
+  type ReactElement,
+  type ReactNode,
+} from 'react';
+import { cva } from 'class-variance-authority';
+import { cn } from '@utils/cn';
+import Spinner from './Spinner';
+import type { ButtonSize, ButtonVariant } from './types';
 
-const button = cva('font-semibold inline-flex justify-center items-center', {
-  variants: {
-    intent: {
-      primary: [
-        'shadow-button-normal',
-        'rounded-lg',
-        'bg-purple-600',
-        'text-white',
-        'hover:bg-purple-700',
-        'focus:shadow-button-focus',
-        'disabled:bg-brand-200',
-        'disabled:cursor-not-allowed',
-      ],
-      secondary: [
-        'shadow-button-normal',
-        'rounded-lg',
-        'bg-brand-50',
-        'text-brand-700',
-        'hover:bg-brand-100',
-        'focus:shadow-button-focus',
-        'disabled:bg-brand-50',
-        'disabled:text-brand-300',
-        'disabled:cursor-not-allowed',
-      ],
-      // Transparent, shadowless button for icon actions in toolbars and headers.
-      ghost: [
-        'rounded-md',
-        'bg-transparent',
-        'text-current',
-        'transition-colors',
-        'hover:bg-brand-100',
-        'hover:text-brand-600',
-        'focus:shadow-button-focus',
-        'disabled:bg-transparent',
-        'disabled:text-brand-300',
-        'disabled:cursor-not-allowed',
-      ],
-    },
-    iconOnly: {
-      true: [],
-      false: [],
-    },
-    size: {
-      sm: ['text-sm', 'py-2', 'px-3.5'],
-      md: ['text-sm', 'py-2.5', 'px-4'],
-      lg: ['text-base', 'py-2.5', 'px-4'],
-      xl: ['text-base', 'py-3', 'px-5'],
-      '2xl': ['text-lg', 'py-4', 'px-7'],
-    },
-  },
-  compoundVariants: [
-    { size: 'sm', iconOnly: true, className: '!p-2' },
-    { size: 'md', iconOnly: true, className: '!p-2.5' },
-    { size: 'lg', iconOnly: true, className: '!p-3' },
-    { size: 'xl', iconOnly: true, className: '!p-3.5' },
-    { size: '2xl', iconOnly: true, className: '!p-4' },
+/** Parley button classes. Every value is a design token (see `tailwind.config.js`). */
+export const buttonVariants = cva(
+  [
+    'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 whitespace-nowrap',
+    'border border-transparent font-semibold',
+    'transition-colors motion-reduce:transition-none',
+    'focus:outline-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+    'disabled:pointer-events-none disabled:opacity-45',
   ],
-  defaultVariants: {
-    intent: 'primary',
-    size: 'md',
-  },
-});
-
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
-    VariantProps<typeof button> {
-  label?: string;
-  size?: ButtonSize;
-  icon?: {
-    content: ReactElement;
-    iconOnly?: boolean;
-    position?: 'leading' | 'trailing';
-  };
-}
-
-const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    { className, size = 'md', intent = 'primary', label, icon, ...props },
-    ref,
-  ) => {
-    const iconPosition = icon?.position ?? 'leading';
-    const iconElement = icon?.content;
-    const iconOnly = icon?.iconOnly ?? false;
-
-    return (
-      <button
-        className={button({ intent, size, className, iconOnly })}
-        {...props}
-        ref={ref}
-      >
-        {iconElement && iconPosition === 'leading' && (
-          <span
-            className={buttonIcon({
-              intent,
-              size,
-              position: iconPosition,
-              iconOnly,
-            })}
-          >
-            {isValidElement(iconElement) &&
-              React.cloneElement(iconElement, {
-                className: buttonIcon({
-                  intent,
-                  size,
-                  position: iconPosition,
-                  iconOnly,
-                }),
-              } as any)}
-          </span>
-        )}
-        {!iconOnly && label}
-        {iconElement && iconPosition === 'trailing' && (
-          <span
-            className={buttonIcon({
-              intent,
-              size,
-              position: iconPosition,
-              iconOnly,
-            })}
-          >
-            {isValidElement(iconElement) &&
-              React.cloneElement(iconElement, {
-                className: buttonIcon({
-                  intent,
-                  size,
-                  position: iconPosition,
-                  iconOnly,
-                }),
-              } as any)}
-          </span>
-        )}
-      </button>
-    );
+  {
+    variants: {
+      variant: {
+        primary:
+          'bg-brand text-on-brand hover:bg-brand-hover active:bg-brand-pressed',
+        secondary:
+          'border-border-strong bg-surface text-ink hover:bg-fill active:bg-fill-hover',
+        ghost:
+          'bg-transparent text-brand-text hover:bg-brand-soft active:bg-brand-soft',
+        danger:
+          'bg-danger text-on-danger hover:bg-danger-hover active:bg-danger-hover',
+        icon: 'bg-transparent text-ink-muted hover:bg-fill active:bg-fill-hover',
+      },
+      size: {
+        sm: 'h-control-sm rounded-parley-sm px-3 text-caption font-semibold',
+        md: 'h-control-md rounded-parley-md px-4 text-label font-semibold',
+        lg: 'h-control-lg rounded-parley-md px-5 text-body-strong',
+      },
+      fullWidth: {
+        true: 'w-full',
+        false: '',
+      },
+    },
+    compoundVariants: [
+      { variant: 'icon', className: 'rounded-parley-full px-0' },
+      { variant: 'icon', size: 'sm', className: 'w-control-sm' },
+      { variant: 'icon', size: 'md', className: 'w-control-md' },
+      { variant: 'icon', size: 'lg', className: 'w-control-lg' },
+      { variant: 'icon', fullWidth: true, className: 'w-full' },
+    ],
+    defaultVariants: {
+      variant: 'primary',
+      size: 'md',
+      fullWidth: false,
+    },
   },
 );
+
+type BaseButtonProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  'children'
+> & {
+  /** sm 32px (dense rows), md 40px (default), lg 48px (compact and auth pages). */
+  size?: ButtonSize;
+  /** Fill the container's width (sheets, auth forms). */
+  fullWidth?: boolean;
+  /** Keep the label, show a spinner, and block clicks until the work is done. */
+  loading?: boolean;
+};
+
+export type TextButtonProps = BaseButtonProps & {
+  variant?: Exclude<ButtonVariant, 'icon'>;
+  /** What happens, in sentence case: "Send", "Create group". */
+  label: string;
+  leadingIcon?: ReactElement;
+  trailingIcon?: ReactElement;
+  icon?: never;
+};
+
+/** An icon-only, round button. It must have an accessible name. */
+export type IconButtonProps = BaseButtonProps & {
+  variant: 'icon';
+  icon: ReactElement;
+  label?: never;
+  leadingIcon?: never;
+  trailingIcon?: never;
+} & (
+    | { 'aria-label': string; 'aria-labelledby'?: string }
+    | { 'aria-label'?: string; 'aria-labelledby': string }
+  );
+
+export type ButtonProps = TextButtonProps | IconButtonProps;
+
+const IconSlot = ({ children }: { children: ReactNode }) => (
+  <span
+    aria-hidden="true"
+    className="inline-flex size-icon-md shrink-0 items-center justify-center stroke-current *:size-full"
+  >
+    {children}
+  </span>
+);
+
+const Button = forwardRef<HTMLButtonElement, ButtonProps>((props, ref) => {
+  const {
+    variant = 'primary',
+    size = 'md',
+    fullWidth = false,
+    loading = false,
+    label,
+    icon,
+    leadingIcon,
+    trailingIcon,
+    className,
+    disabled,
+    type = 'button',
+    ...rest
+  } = props;
+
+  const ariaLabel = rest['aria-label'];
+  const ariaLabelledBy = rest['aria-labelledby'];
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      variant === 'icon' &&
+      !ariaLabel &&
+      !ariaLabelledBy
+    ) {
+      console.error(
+        'Button: an icon-only button needs an accessible name (aria-label or aria-labelledby).',
+      );
+    }
+  }, [variant, ariaLabel, ariaLabelledBy]);
+
+  const isIconOnly = variant === 'icon';
+  const leading = loading ? <Spinner /> : isIconOnly ? icon : leadingIcon;
+
+  return (
+    <button
+      ref={ref}
+      type={type}
+      className={cn(buttonVariants({ variant, size, fullWidth }), className)}
+      disabled={disabled || loading}
+      aria-busy={loading || undefined}
+      {...rest}
+    >
+      {leading && <IconSlot>{leading}</IconSlot>}
+      {!isIconOnly && label}
+      {!isIconOnly && trailingIcon && <IconSlot>{trailingIcon}</IconSlot>}
+    </button>
+  );
+});
+
+Button.displayName = 'Button';
 
 export default Button;

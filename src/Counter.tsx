@@ -25,7 +25,7 @@ const Counter = () => {
       <div className="my-6 flex items-center justify-center gap-5">
         <Button
           label="Decrement (-)"
-          intent="primary"
+          variant="primary"
           size="sm"
           disabled={count === 0}
           onClick={decrement}
@@ -37,11 +37,9 @@ const Counter = () => {
 
         <Button
           label="Increment (+)"
-          intent="primary"
+          variant="primary"
           size="sm"
-          icon={{
-            content: <FacebookIcon />,
-          }}
+          leadingIcon={<FacebookIcon />}
           onClick={increment}
         />
       </div>

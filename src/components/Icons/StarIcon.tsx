@@ -1,29 +1,9 @@
-import React, { SVGProps } from 'react';
+import React from 'react';
+import { createIcon } from './createIcon';
 
-export const StarIcon = (props: SVGProps<SVGSVGElement>) => {
-  return (
-    <svg
-      xmlns="http://www.w3.org/2000/svg"
-      width={12}
-      height={12}
-      fill="none"
-      {...props}
-    >
-      <g clipPath="url(#a)">
-        <path
-          stroke="currentColor"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          d="m6 1 1.545 3.13L11 4.635 8.5 7.07l.59 3.44L6 8.885 2.91 10.51l.59-3.44L1 4.635l3.455-.505L6 1Z"
-        />
-      </g>
-      <defs>
-        <clipPath id="a">
-          <path fill="#fff" d="M0 0h12v12H0z" />
-        </clipPath>
-      </defs>
-    </svg>
-  );
-};
+export const StarIcon = createIcon(
+  'StarIcon',
+  <path d="M12 3.5l2.6 5.3 5.9.85-4.25 4.15 1 5.85L12 16.9l-5.25 2.75 1-5.85L3.5 9.65l5.9-.85L12 3.5Z" />,
+);
 
 export default StarIcon;

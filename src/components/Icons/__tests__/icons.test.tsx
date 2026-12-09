@@ -13,6 +13,7 @@ const OUTLINE_ICONS = Object.entries(Icons as unknown as Record<string, Icon>)
   .filter(([name]) => !(name in SocialIcons))
   .sort(([a], [b]) => a.localeCompare(b));
 
+/** The 13 redrawn icons, then the 21 added for Parley. */
 const EXPECTED_NAMES = [
   'AddIcon',
   'BookIcon',
@@ -27,6 +28,27 @@ const EXPECTED_NAMES = [
   'StarIcon',
   'UserIcon',
   'VectorIcon',
+  'AlertIcon',
+  'AttachIcon',
+  'BackIcon',
+  'BellIcon',
+  'CalendarIcon',
+  'ChatsIcon',
+  'CheckIcon',
+  'ChevronRightIcon',
+  'ClockIcon',
+  'CloseIcon',
+  'EmojiIcon',
+  'EyeIcon',
+  'EyeOffIcon',
+  'GlobeIcon',
+  'ImageIcon',
+  'LockIcon',
+  'LogOutIcon',
+  'MoonIcon',
+  'PeopleIcon',
+  'SettingsIcon',
+  'SunIcon',
 ];
 
 const svgOf = (container: HTMLElement) =>

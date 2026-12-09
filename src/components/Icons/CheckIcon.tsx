@@ -1,0 +1,9 @@
+import React from 'react';
+import { createIcon } from './createIcon';
+
+export const CheckIcon = createIcon(
+  'CheckIcon',
+  <path d="m5 12.5 4.5 4.5L19 7.5" />,
+);
+
+export default CheckIcon;

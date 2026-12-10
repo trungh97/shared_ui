@@ -36,6 +36,39 @@ describe('ChatMessage', () => {
     expect(screen.getByText('Hi!')).toBeInTheDocument();
   });
 
+  it('still shows no avatar for a received message without avatarUrl', () => {
+    render(
+      <ChatMessage
+        avatarUrl={null}
+        senderName="Phoenix Baker"
+        message="Hi!"
+        timestamp="2025-07-27T18:01:00Z"
+        isOnline
+        type="received"
+      />,
+    );
+    expect(screen.queryByRole('img')).not.toBeInTheDocument();
+    expect(screen.queryByText('PB')).not.toBeInTheDocument();
+  });
+
+  it('shows the image avatar at md, cropped to a circle', () => {
+    const { container } = render(
+      <ChatMessage
+        avatarUrl="https://avatar.iran.liara.run/public/8"
+        senderName="Phoenix Baker"
+        message="Hi!"
+        timestamp="2025-07-27T18:01:00Z"
+        type="received"
+      />,
+    );
+    const avatar = screen.getByRole('img', { name: 'Phoenix Baker' });
+    expect(avatar).toHaveClass('size-avatar-md', 'rounded-parley-full');
+    expect(container.querySelector('img')).toHaveAttribute(
+      'src',
+      'https://avatar.iran.liara.run/public/8',
+    );
+  });
+
   it('does not show avatar for sent message', () => {
     render(
       <ChatMessage
@@ -94,9 +127,12 @@ describe('ChatMessage', () => {
         type="received"
       />,
     );
-    // The online indicator is a green dot with bg-green-500
-    const onlineDot = container.querySelector('.bg-green-500');
-    expect(onlineDot).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Phoenix Baker, Online' }),
+    ).toBeInTheDocument();
+    expect(container.querySelector('[data-presence="online"]')).toHaveClass(
+      'bg-success',
+    );
   });
 
   it('does not show online indicator when isOnline is false', () => {
@@ -110,8 +146,10 @@ describe('ChatMessage', () => {
         type="received"
       />,
     );
-    const onlineDot = container.querySelector('.bg-green-500');
-    expect(onlineDot).not.toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Phoenix Baker' }),
+    ).toBeInTheDocument();
+    expect(container.querySelector('[data-presence]')).not.toBeInTheDocument();
   });
 
   it('applies the className prop to the container', () => {

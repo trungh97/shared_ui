@@ -191,12 +191,12 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     >
       {/* Avatar with online indicator */}
       {isShowingAvatar && (
-        <div className="relative h-fit w-fit flex-shrink-0">
-          <Avatar imageUrl={avatarUrl} size="md" className="h-10 w-10" />
-          {isOnline && (
-            <div className="absolute bottom-0 right-0 h-2.5 w-2.5 rounded-full border-[1.5px] border-white bg-green-500" />
-          )}
-        </div>
+        <Avatar
+          src={avatarUrl}
+          name={senderName}
+          size="md"
+          presence={isOnline ? 'online' : undefined}
+        />
       )}
 
       {/* Message content */}

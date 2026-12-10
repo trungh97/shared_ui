@@ -47,7 +47,7 @@ light and dark.
 `;
 
 const PHOTO =
-  'https://fastly.picsum.photos/id/64/200/200.jpg?hmac=lktgjFbyp1ZUTbXEhPzPS8uX2HgbVwdGJ1TaFmXHdZs';
+  'https://fastly.picsum.photos/id/75/200/200.jpg?hmac=iXY_MolS8m8RDrh8BblWo-XCw9TRR_YvkeuRIko1Q1A';
 const BROKEN = 'https://invalid.example/avatar-missing.png';
 const SIZES: AvatarSize[] = ['xs', 'sm', 'md', 'lg', 'xl'];
 

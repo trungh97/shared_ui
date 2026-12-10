@@ -1,21 +1,17 @@
-import {
-  Input,
-  type InputProps as InputComponentProps,
-} from '@components/Input';
+import { Input, type OutlineInputProps } from '@components/Input';
 import React, { useEffect } from 'react';
 import { useFormContext } from './FormContext';
 import { composeRules, RuleType } from './validators';
 
-interface InputProps extends InputComponentProps {
+type InputProps = OutlineInputProps & {
   name: string;
   wrapperClassName?: string;
   rules?: { type: RuleType; message?: string }[];
-}
+};
 
 export const FormField: React.FC<InputProps> = ({
   name,
   rules = [],
-  variant,
   wrapperClassName,
   ...props
 }) => {
@@ -68,8 +64,7 @@ export const FormField: React.FC<InputProps> = ({
   return (
     <div className={wrapperClassName}>
       <Input
-        variant={errors[name] ? 'error' : variant}
-        {...(errors[name] && { message: errors[name] })}
+        error={errors[name]}
         value={values[name] || ''}
         onChange={handleChange}
         {...props}

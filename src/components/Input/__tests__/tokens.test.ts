@@ -2,7 +2,13 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 /** The field sources that must style with Parley tokens only (AC-9). */
-const SOURCES = ['fieldBox.ts', 'Field.tsx', 'Input.tsx', 'TextArea.tsx'];
+const SOURCES = [
+  'fieldBox.ts',
+  'Field.tsx',
+  'Input.tsx',
+  'TextArea.tsx',
+  '../Form/FormField.tsx',
+];
 
 const FORBIDDEN: [string, RegExp][] = [
   ['a hex colour', /#[0-9a-fA-F]{3,8}\b/],

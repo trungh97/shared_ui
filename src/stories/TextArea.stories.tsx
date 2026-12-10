@@ -1,41 +1,82 @@
+import React from 'react';
 import { TextArea } from '@components/Input';
 import type { Meta, StoryObj } from '@storybook/react';
-import { fn } from '@storybook/test';
+
+const LINES = Array.from(
+  { length: 12 },
+  (_, i) => `Line ${i + 1}: usually online 9 to 6.`,
+).join('\n');
 
 const meta = {
-  title: 'Example/TextArea',
+  title: 'Components/TextArea',
   component: TextArea,
   parameters: {
     layout: 'centered',
+    docs: {
+      description: {
+        component:
+          'A multi-line text field. It starts 3 lines tall, grows with its content up to 8 lines, then scrolls; it has no resize handle. Borders, focus, error, disabled and read-only match Input. The props mapping is on the Input page.',
+      },
+    },
   },
   tags: ['autodocs'],
-  args: {
-    onClick: fn(),
-  },
+  decorators: [
+    (Story) => (
+      <div className="w-80">
+        <Story />
+      </div>
+    ),
+  ],
 } satisfies Meta<typeof TextArea>;
 
 export default meta;
-
 type Story = StoryObj<typeof meta>;
 
-export const Standard: Story = {
+/** Empty: 3 lines tall. Type to watch it grow. */
+export const Empty: Story = {
   args: {
-    variant: 'default',
-    placeholder: 'This the sample text for textarea',
-    disabled: false,
-    message: 'This is an error message',
-    rows: 1,
-    className: 'resize-none',
+    label: 'About',
+    placeholder: 'Product designer in Đà Nẵng.',
+    hint: 'Shown on your profile. 140 characters at most.',
   },
 };
 
-export const LongText: Story = {
+/** A few lines of text: the field fits them. */
+export const Growing: Story = {
   args: {
-    variant: 'default',
-    placeholder:
-      'Lorem ipsum dolor sit amet, consectetuer adipiscing elit. Aenean commodo ligula eget dolor. Aenean massa. Cum sociis natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Donec quam felis, ultricies nec, pellentesque eu, pretium quis, sem. Nulla consequat massa quis enim. Donec pede justo, fringilla vel, aliquet nec, vulputate eget, arcu. In enim justo, rhoncus ut, imperdiet a, venenatis vitae, justo. Nullam dictum felis eu pede mollis pretium. Integer tincidunt. Cras dapibus. Vivamus elementum semper nisi. Aenean vulputate eleifend tellus. Aenean leo ligula, porttitor eu, consequat vitae, eleifend ac, enim. Aliquam lorem ante, dapibus in, viverra quis, feugiat a, tellus. Phasellus viverra nulla ut metus varius laoreet. Quisque rutrum. Aenean imperdiet. Etiam ultricies nisi vel augue. Curabitur ullamcorper ultricies nisi. Nam eget dui. Etiam rhoncus. Maecenas tempus, tellus eget condimentum rhoncus, sem quam semper libero, sit amet adipiscing sem neque sed ipsum. Nam quam nunc, blandit vel, luctus pulvinar, hendrerit id, lorem. Maecenas nec odio et ante tincidunt tempus. Donec vitae sapien ut libero venenatis faucibus. Nullam quis ante. Etiam sit amet orci eget eros faucibus tincidunt. Duis leo. Sed fringilla mauris sit amet nibh. Donec sodales sagittis magna. Sed consequat, leo eget bibendum sodales, augue velit cursus nunc,',
-    disabled: false,
-    message: 'This is an error message',
-    className: 'bg-brand-700',
+    label: 'About',
+    defaultValue:
+      'Product designer in Đà Nẵng.\nUsually online 9 to 6.\nAsk me about the Parley icons.\nOff on Fridays.',
   },
+};
+
+/** 12 lines: capped at 8, then it scrolls. */
+export const Capped: Story = {
+  args: { label: 'Notes', defaultValue: LINES },
+};
+
+export const WithError: Story = {
+  args: {
+    label: 'About',
+    defaultValue: 'Product designer in Đà Nẵng. '.repeat(6).trim(),
+    hint: '140 characters at most.',
+    error: 'Keep it under 140 characters.',
+  },
+};
+
+export const DisabledAndReadOnly: Story = {
+  render: () => (
+    <div className="flex flex-col gap-4">
+      <TextArea
+        label="Disabled"
+        defaultValue="Can't change this now."
+        disabled
+      />
+      <TextArea
+        label="Read-only"
+        defaultValue="Product designer in Đà Nẵng."
+        readOnly
+      />
+    </div>
+  ),
 };

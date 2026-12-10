@@ -1,7 +1,5 @@
-export type InputVariant =
-  | 'default'
-  | 'leading-icon'
-  | 'trailing-icon'
-  | 'error';
+/** `outline` is the default field; `quiet` is the pill search field on `fill`. */
+export type InputVariant = 'outline' | 'quiet';
 
-export type TextAreaVariant = 'default' | 'error';
+/** md 40px (default), lg 48px (compact and auth pages). */
+export type InputSize = 'md' | 'lg';

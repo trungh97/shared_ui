@@ -1,29 +1,41 @@
 import {
   Input,
-  type InputProps as InputComponentProps,
+  TextArea,
+  type OutlineInputProps,
+  type TextAreaProps,
 } from '@components/Input';
-import React, { useEffect } from 'react';
+import React, { ChangeEvent, useEffect } from 'react';
 import { useFormContext } from './FormContext';
-import { composeRules, RuleType } from './validators';
+import { composeRules, Rules } from './validators';
 
-interface InputProps extends InputComponentProps {
+type FormFieldBaseProps = {
   name: string;
+  /** Classes for the outer field (label, control and message). */
   wrapperClassName?: string;
-  rules?: { type: RuleType; message?: string }[];
-}
+  rules?: Rules;
+};
 
-export const FormField: React.FC<InputProps> = ({
+/** A one-line field bound to the form. */
+export type FormInputFieldProps = OutlineInputProps &
+  FormFieldBaseProps & { multiline?: false };
+
+/** A growing multi-line field bound to the form (for example "About"). */
+export type FormTextAreaFieldProps = TextAreaProps &
+  FormFieldBaseProps & { multiline: true };
+
+export type FormFieldProps = FormInputFieldProps | FormTextAreaFieldProps;
+
+export const FormField: React.FC<FormFieldProps> = ({
   name,
   rules = [],
-  variant,
-  wrapperClassName,
+  multiline,
   ...props
 }) => {
   const composedRules = composeRules(rules);
   const { values, errors, setFieldValue, setFieldError, registerValidation } =
     useFormContext();
 
-  const handleValidationError = (value: any) => {
+  const handleValidationError = (value: string) => {
     // Validate all rules
     const errors = composedRules.map((rule) => ({
       type: rule.type,
@@ -49,7 +61,9 @@ export const FormField: React.FC<InputProps> = ({
     setFieldError(name, fieldError);
   };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (
+    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
+  ) => {
     const value = e.target.value;
     setFieldValue(name, value);
     handleValidationError(value);
@@ -65,16 +79,16 @@ export const FormField: React.FC<InputProps> = ({
     };
   }, []);
 
-  return (
-    <div className={wrapperClassName}>
-      <Input
-        variant={errors[name] ? 'error' : variant}
-        {...(errors[name] && { message: errors[name] })}
-        value={values[name] || ''}
-        onChange={handleChange}
-        {...props}
-      />
-    </div>
+  const bound = {
+    error: errors[name],
+    value: values[name] || '',
+    onChange: handleChange,
+  };
+
+  return multiline ? (
+    <TextArea {...bound} {...(props as TextAreaProps)} />
+  ) : (
+    <Input {...bound} {...(props as OutlineInputProps)} />
   );
 };
 

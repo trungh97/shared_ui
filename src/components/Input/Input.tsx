@@ -1,140 +1,200 @@
-import { ErrorCircleIcon } from '@components/Icons';
-import { cva, VariantProps } from 'class-variance-authority';
-import clsx from 'clsx';
-import React, { forwardRef, ReactElement, ReactNode } from 'react';
-import { InputVariant } from './types';
+import { Button } from '@components/Button';
+import { CloseIcon } from '@components/Icons';
+import { cn } from '@utils/cn';
+import React, {
+  ChangeEvent,
+  cloneElement,
+  Fragment,
+  forwardRef,
+  InputHTMLAttributes,
+  isValidElement,
+  ReactElement,
+  ReactNode,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from 'react';
+import Field, { FieldMessageProps, useField } from './Field';
+import {
+  fieldBoxVariants,
+  fieldControlClasses,
+  fieldIconClasses,
+  fieldState,
+} from './fieldBox';
+import type { InputSize } from './types';
 
-const styles = cva(
-  [
-    'flex',
-    'justify-between',
-    'gap-2',
-    'items-center',
-    'font-normal',
-    'rounded-lg',
-    'border',
-    'disabled:bg-gray-50',
-    'shadow-input',
-    'px-3.5',
-    'py-2.5',
-    'transition-all',
-  ],
-  {
-    variants: {
-      variant: {
-        default: [
-          'focus-within:border-brand-300',
-          'focus-within:shadow-input-focus',
-          'border-gray-300',
-        ],
-        'leading-icon': [
-          'focus-within:border-brand-300',
-          'focus-within:shadow-input-focus',
-          'border-gray-300',
-        ],
-        error: [
-          'border-error-300',
-          'focus-within:border-error-300',
-          'focus-within:shadow-error-input-focus',
-        ],
-        'trailing-icon': [
-          'focus-within:border-brand-300',
-          'focus-within:shadow-input-focus',
-          'border-gray-300',
-        ],
-      },
-      disabled: {
-        true: ['bg-gray-50', 'cursor-not-allowed'],
-        false: '',
-      },
-    },
-  },
-);
+type InputBaseProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> &
+  FieldMessageProps & {
+    /** md 40px (default), lg 48px (compact and auth pages). */
+    size?: InputSize;
+    /** An icon before the text, for example a search or mail icon. */
+    leadingIcon?: ReactElement;
+    /**
+     * An action after the text, normally one `icon` Button (show password). A single element is
+     * disabled with the field.
+     */
+    trailingAction?: ReactNode;
+    /** Classes for the outer field (label, box and message). `className` styles the box. */
+    wrapperClassName?: string;
+  };
 
-const inputElementStyles = cva(
-  'outline-none disabled:cursor-not-allowed disabled:bg-gray-50 w-full',
-  {
-    variants: {},
-  },
-);
-
-const inputIcon = cva([], {
-  variants: {},
-});
-
-const messageStyles = cva([''], {
-  variants: {},
-});
-
-const dropdown = cva('', {
-  variants: {},
-});
-
-export interface InputElementProps
-  extends React.InputHTMLAttributes<HTMLInputElement>,
-    VariantProps<typeof inputElementStyles> {}
-
-const InputElement = forwardRef<HTMLInputElement, InputElementProps>(
-  (props, ref) => {
-    return <input ref={ref} {...props} />;
-  },
-);
-
-export interface InputProps
-  extends React.InputHTMLAttributes<HTMLInputElement>,
-    VariantProps<typeof styles> {
-  variant?: InputVariant;
-  disabled?: boolean;
-  icon?: ReactElement;
-  message?: string;
+/** The default field, with a visible label above. */
+export type OutlineInputProps = InputBaseProps & {
+  variant?: 'outline';
   label?: ReactNode;
-  wrapperClassName?: string;
-}
+  onClear?: never;
+  clearLabel?: never;
+};
 
-const Input = forwardRef<HTMLInputElement, InputProps>(
-  (
-    {
-      variant = 'default',
-      className,
-      disabled,
-      icon,
-      message,
-      label,
-      wrapperClassName,
-      ...props
-    },
-    ref,
-  ) => {
-    return (
-      <div className={clsx('flex flex-col gap-y-2', wrapperClassName)}>
-        {label && (
-          <label className="text-sm font-medium text-gray-700">{label}</label>
+/** The pill search field. It has no visible label, so it needs an accessible name. */
+export type QuietInputProps = InputBaseProps & {
+  variant: 'quiet';
+  label?: never;
+  /** Called after the clear button empties the field. */
+  onClear?: () => void;
+  /** Accessible name of the clear button. Default "Clear". */
+  clearLabel?: string;
+} & (
+    | { 'aria-label': string; 'aria-labelledby'?: string }
+    | { 'aria-label'?: string; 'aria-labelledby': string }
+  );
+
+export type InputProps = OutlineInputProps | QuietInputProps;
+
+/** Empties the input through the native setter, so React fires `onChange`. */
+const clearNativeValue = (input: HTMLInputElement) => {
+  const setValue = Object.getOwnPropertyDescriptor(
+    HTMLInputElement.prototype,
+    'value',
+  )?.set;
+  setValue?.call(input, '');
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+};
+
+const Input = forwardRef<HTMLInputElement, InputProps>((props, ref) => {
+  const {
+    variant = 'outline',
+    size = 'md',
+    label,
+    hint,
+    error,
+    leadingIcon,
+    trailingAction,
+    onClear,
+    clearLabel = 'Clear',
+    className,
+    wrapperClassName,
+    id,
+    disabled,
+    readOnly,
+    value,
+    defaultValue,
+    onChange,
+    'aria-describedby': describedBy,
+    ...rest
+  } = props;
+
+  const inputRef = useRef<HTMLInputElement>(null);
+  useImperativeHandle(ref, () => inputRef.current as HTMLInputElement, []);
+
+  const field = useField({ id, hint, error, describedBy });
+
+  // Uncontrolled, the clear button follows typing (onChange) only, not form.reset().
+  const isControlled = value !== undefined;
+  const [innerValue, setInnerValue] = useState(String(defaultValue ?? ''));
+  const currentValue = isControlled ? String(value ?? '') : innerValue;
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    if (!isControlled) setInnerValue(event.target.value);
+    onChange?.(event);
+  };
+
+  const isQuiet = variant === 'quiet';
+  const ariaLabel = rest['aria-label'];
+  const ariaLabelledBy = rest['aria-labelledby'];
+  useEffect(() => {
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      isQuiet &&
+      !ariaLabel &&
+      !ariaLabelledBy
+    ) {
+      console.error(
+        'Input: a quiet input needs an accessible name (aria-label or aria-labelledby).',
+      );
+    }
+  }, [isQuiet, ariaLabel, ariaLabelledBy]);
+
+  const handleClear = () => {
+    const input = inputRef.current;
+    if (!input) return;
+    clearNativeValue(input);
+    onClear?.();
+    input.focus();
+  };
+
+  const action =
+    disabled &&
+    isValidElement<{ disabled?: boolean }>(trailingAction) &&
+    trailingAction.type !== Fragment
+      ? cloneElement(trailingAction, { disabled: true })
+      : trailingAction;
+
+  const showClear = isQuiet && !readOnly && currentValue !== '';
+
+  return (
+    <Field
+      controlId={field.controlId}
+      messageId={field.messageId}
+      label={isQuiet ? undefined : label}
+      hint={hint}
+      errorText={field.errorText}
+      className={wrapperClassName}
+    >
+      <div
+        className={cn(
+          fieldBoxVariants({
+            variant,
+            size,
+            readOnly: Boolean(readOnly),
+            state: fieldState({ disabled, invalid: field.invalid }),
+          }),
+          className,
         )}
-        <div className={styles({ variant, disabled, className })}>
-          {icon && variant === 'leading-icon' && (
-            <span className={inputIcon()}>{icon}</span>
-          )}
-          <InputElement
-            className={inputElementStyles({ className })}
-            ref={ref}
+      >
+        {leadingIcon && (
+          <span aria-hidden="true" className={fieldIconClasses}>
+            {leadingIcon}
+          </span>
+        )}
+        <input
+          ref={inputRef}
+          className={fieldControlClasses}
+          disabled={disabled}
+          readOnly={readOnly}
+          value={value}
+          defaultValue={defaultValue}
+          onChange={handleChange}
+          {...field.controlProps}
+          {...rest}
+        />
+        {showClear && (
+          <Button
+            variant="icon"
+            size="sm"
+            icon={<CloseIcon />}
+            aria-label={clearLabel}
             disabled={disabled}
-            {...props}
+            onClick={handleClear}
           />
-          {variant === 'error' && (
-            <span className={inputIcon()}>
-              <ErrorCircleIcon size={16} className="text-error-500" />
-            </span>
-          )}
-          {icon && variant === 'trailing-icon' && (
-            <span className={inputIcon()}>{icon}</span>
-          )}
-        </div>
-        {variant === 'error' && (
-          <span className="text-sm text-error-500">{message}</span>
         )}
+        {action}
       </div>
-    );
-  },
-);
+    </Field>
+  );
+});
+
+Input.displayName = 'Input';
 
 export default Input;

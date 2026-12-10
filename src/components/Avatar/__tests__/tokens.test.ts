@@ -2,7 +2,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 /** The avatar sources that must style with Parley tokens only (AC-9). */
-const SOURCES = ['Avatar.tsx', 'variants.ts', 'utils.ts'];
+const SOURCES = ['Avatar.tsx', 'AvatarStack.tsx', 'variants.ts', 'utils.ts'];
 
 const FORBIDDEN: [string, RegExp][] = [
   ['a hex colour', /#[0-9a-fA-F]{3,8}\b/],

@@ -32,7 +32,7 @@ const twMerge = extendTailwindMerge({
   extend: {
     theme: { spacing: lengths, borderRadius: radii },
     classGroups: {
-      'font-size': [{ text: textStyles }],
+      'font-size': [{ text: [...textStyles, 'avatar-xs'] }],
       shadow: [{ shadow: shadows }],
       z: [{ z: zLayers }],
     },

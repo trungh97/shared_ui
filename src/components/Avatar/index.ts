@@ -1,2 +1,3 @@
 export * from './Avatar';
-export * from './NameAvatar';
+export * from './AvatarStack';
+export type { AvatarPresence, AvatarSize, AvatarTint } from './types';

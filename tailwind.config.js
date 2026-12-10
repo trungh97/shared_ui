@@ -105,10 +105,17 @@ module.exports = {
     }),
     extend: {
       borderRadius: parleyBorderRadius,
-      spacing: parleySpacing,
+      /** `4.5`: the xl avatar's 18px presence dot (Parley's Avatar CSS has no token for it). */
+      spacing: { ...parleySpacing, 4.5: '18px' },
       screens: parleyScreens,
       zIndex: parleyZIndex,
-      fontSize: parleyFontSize,
+      fontSize: {
+        ...parleyFontSize,
+        /** xs avatar initials: 10px in Parley's Avatar CSS, which has no type token for it. */
+        'avatar-xs': ['10px', { lineHeight: '1' }],
+      },
+      /** `3`: the border of the xl avatar's presence dot. */
+      borderWidth: { 3: '3px' },
       fontFamily: parleyFontFamily,
       boxShadow: {
         ...parleyBoxShadow,

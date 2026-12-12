@@ -1,17 +1,17 @@
-import { BadgeGroup, BadgeGroupProps } from '@components/Badge';
-import { BadgeColor } from '@components/Badge/types';
 import React, { useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
+import { MessagePill, MessagePillColor } from './MessagePill';
 
 type MessageType = 'default' | 'error' | 'success' | 'warning' | 'info';
 
-export interface MessageProps extends BadgeGroupProps {
+export interface MessageProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'content' | 'color'> {
   messageType?: MessageType;
   content: string;
   duration?: number;
 }
 
-const MessageTypeMap: Record<MessageType, BadgeColor> = {
+const MessageTypeMap: Record<MessageType, MessagePillColor> = {
   default: 'primary',
   success: 'success',
   error: 'error',
@@ -23,8 +23,6 @@ export const Message: React.FC<MessageProps> = ({
   duration = 3000,
   messageType = 'default',
   content,
-  type = 'trailing',
-  size = 'lg',
   ...props
 }) => {
   const [visible, setVisible] = React.useState(true);
@@ -40,9 +38,9 @@ export const Message: React.FC<MessageProps> = ({
   if (!visible) return null;
 
   return (
-    <BadgeGroup
+    <MessagePill
       className="fixed left-1/2 top-5 -translate-x-1/2 transform animate-message-fade-in transition-opacity duration-300"
-      type={type}
+      type="trailing"
       color={MessageTypeMap[messageType]}
       content={content}
       {...props}

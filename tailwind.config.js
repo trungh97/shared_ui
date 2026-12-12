@@ -105,8 +105,14 @@ module.exports = {
     }),
     extend: {
       borderRadius: parleyBorderRadius,
-      /** `4.5`: the xl avatar's 18px presence dot (Parley's Avatar CSS has no token for it). */
-      spacing: { ...parleySpacing, 4.5: '18px' },
+      /**
+       * Lengths Parley's component CSS uses without a token: `4.5` 18px, the xl avatar's
+       * presence dot and the switch knob's travel; `6.5` 26px, the switch track's height;
+       * `0.75` 3px, the switch knob's inset.
+       */
+      spacing: { ...parleySpacing, 0.75: '3px', 4.5: '18px', 6.5: '26px' },
+      /** `120`: Parley's switch transition (its CSS has no motion token for it). */
+      transitionDuration: { 120: '120ms' },
       screens: parleyScreens,
       zIndex: parleyZIndex,
       fontSize: {

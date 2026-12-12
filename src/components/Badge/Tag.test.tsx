@@ -89,5 +89,7 @@ describe('Tag (AC-5)', () => {
   it('rejects the old content prop at compile time (AC-8)', () => {
     // @ts-expect-error pass the label as children
     render(<Tag content="Online" />);
+    // @ts-expect-error the old `color` is now `tone`
+    render(<Tag color="success">Online</Tag>);
   });
 });

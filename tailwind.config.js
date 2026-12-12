@@ -109,8 +109,9 @@ module.exports = {
        * Lengths Parley's component CSS uses without a token: `4.5` 18px, the xl avatar's
        * presence dot and the switch knob's travel; `6.5` 26px, the switch track's height;
        * `0.75` 3px, the switch knob's inset.
+       * `typing-indicator`: the 38px row of the typing dots (Parley's Message CSS, no token).
        */
-      spacing: { ...parleySpacing, 0.75: '3px', 4.5: '18px', 6.5: '26px' },
+      spacing: { ...parleySpacing, 0.75: '3px', 4.5: '18px', 6.5: '26px', 'typing-indicator': '38px' },
       /** `120`: Parley's switch transition (its CSS has no motion token for it). */
       transitionDuration: { 120: '120ms' },
       screens: parleyScreens,
@@ -151,10 +152,19 @@ module.exports = {
           from: { opacity: 1 },
           to: { opacity: 0 },
         },
+        /** Parley's typing dots (`pl-typing`). */
+        typing: {
+          '0%, 60%, 100%': { opacity: '0.35', transform: 'translateY(0)' },
+          '30%': { opacity: '1', transform: 'translateY(-3px)' },
+        },
       },
       animation: {
         'message-fade-in':
           'message-fade-in 0.3s ease-in-out forwards, fade-out 0.3s ease 2.7s forwards',
+        /** The three typing dots, each 0.15s after the one before. */
+        'typing-1': 'typing 1.2s ease-in-out infinite',
+        'typing-2': 'typing 1.2s ease-in-out 0.15s infinite',
+        'typing-3': 'typing 1.2s ease-in-out 0.3s infinite',
       },
     },
   },

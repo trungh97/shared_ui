@@ -7,6 +7,7 @@ const SOURCES = [
   'variants.ts',
   'DaySeparator.tsx',
   'UnreadSeparator.tsx',
+  'TypingIndicator.tsx',
 ];
 
 const FORBIDDEN: [string, RegExp][] = [

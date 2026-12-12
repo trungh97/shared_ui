@@ -1,12 +1,5 @@
-// TODO: Add more colors
-// | 'blue'
-// | 'blue-gray'
-// | 'blue-light'
-// | 'indigo'
-// | 'purple'
-// | 'pink'
-// | 'rose'
-// | 'orange';
-export type BadgeColor = 'primary' | 'success' | 'error' | 'warning' | 'gray';
+/** `count`: an unread count on `accent`; `muted`: the count on a muted conversation; `dot`: "something new". */
+export type BadgeVariant = 'count' | 'muted' | 'dot';
 
-export type BadgeSize = 'sm' | 'md' | 'lg';
+/** The tone of a `Tag`: neutral for plain states, the others for brand, success, warning and danger. */
+export type TagTone = 'neutral' | 'brand' | 'success' | 'warning' | 'danger';

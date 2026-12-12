@@ -113,6 +113,8 @@ module.exports = {
         ...parleyFontSize,
         /** xs avatar initials: 10px in Parley's Avatar CSS, which has no type token for it. */
         'avatar-xs': ['10px', { lineHeight: '1' }],
+        /** Badge counts: 700 11px/1 in Parley's Badge CSS, which has no type token for it. */
+        badge: ['11px', { lineHeight: '1', fontWeight: '700' }],
       },
       /** `3`: the border of the xl avatar's presence dot. */
       borderWidth: { 3: '3px' },

@@ -1,43 +1,89 @@
-import { cva, VariantProps } from 'class-variance-authority';
-import React, { forwardRef, ReactNode } from 'react';
-import type { BadgeColor, BadgeSize } from './types';
+import { cva } from 'class-variance-authority';
+import React, { forwardRef } from 'react';
+import { cn } from '../../utils/cn';
+import type { BadgeVariant } from './types';
 
-export const badgeStyles = cva(
-  'text-center rounded-2xl flex justify-center items-center',
+/** Parley's `pl-badge`: a pill for counts, a 10px circle for the dot. */
+export const badgeVariants = cva(
+  'inline-flex shrink-0 items-center justify-center rounded-parley-full font-sans tabular-nums',
   {
     variants: {
-      size: {
-        sm: ['text-xs', 'px-2', 'py-0.5'],
-        md: ['text-sm', 'px-2.5', 'py-0.5'],
-        lg: ['text-sm', 'px-3', 'py-1'],
-      },
-      color: {
-        primary: ['bg-brand-50', 'text-brand-700'],
-        success: ['bg-green-50', 'text-green-700'],
-        error: ['bg-error-50', 'text-error-700'],
-        warning: ['bg-warning-50', 'text-warning-700'],
-        gray: ['bg-gray-100', 'text-gray-700'],
+      variant: {
+        count: 'h-5 min-w-5 bg-accent px-1.5 text-badge text-on-accent',
+        muted: 'h-5 min-w-5 bg-fill-hover px-1.5 text-badge text-ink-muted',
+        dot: 'size-2.5 min-w-2.5 bg-accent p-0',
       },
     },
+    defaultVariants: { variant: 'count' },
   },
 );
 
-export interface BadgeProps
-  extends React.HTMLAttributes<HTMLDivElement>,
-    VariantProps<typeof badgeStyles> {
-  size?: BadgeSize;
-  icon?: ReactNode;
-  iconPosition?: 'leading' | 'trailing';
-  color?: BadgeColor;
-  content: string;
+/** Counts above this show as "99+". */
+const BADGE_MAX = 99;
+
+/** The accessible name of the dot when the caller gives no `aria-label`. */
+const DEFAULT_DOT_LABEL = 'Unread';
+
+type BadgeBaseProps = Omit<
+  React.HTMLAttributes<HTMLSpanElement>,
+  'children' | 'content'
+>;
+
+export interface BadgeCountProps extends BadgeBaseProps {
+  /**
+   * `count` (default) is on `accent` and calls for attention; `muted` is for a muted conversation.
+   * Name it with `aria-label` or `aria-labelledby` to replace the shown number.
+   */
+  variant?: Exclude<BadgeVariant, 'dot'>;
+  /** The number to show: 1–99 as is, "99+" above 99. 0, negative or not a number → nothing renders. */
+  count: number;
 }
 
-export const Badge = forwardRef<HTMLDivElement, BadgeProps>(
-  ({ content, size = 'sm', color = 'primary', className }, ref) => (
-    <div ref={ref} className={badgeStyles({ size, color, className })}>
-      {content}
-    </div>
-  ),
+export interface BadgeDotProps extends BadgeBaseProps {
+  /** A small "something new" dot with no number. It is named "Unread" unless `aria-label` is given. */
+  variant: Extract<BadgeVariant, 'dot'>;
+  count?: never;
+}
+
+export type BadgeProps = BadgeCountProps | BadgeDotProps;
+
+/**
+ * Parley badge: counts what is waiting for the user (unread messages, mentions). Not interactive;
+ * place it inside the control it belongs to.
+ */
+export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
+  ({ variant = 'count', count, className, ...props }, ref) => {
+    if (variant === 'dot') {
+      return (
+        <span
+          ref={ref}
+          role="img"
+          aria-label={DEFAULT_DOT_LABEL}
+          {...props}
+          className={cn(badgeVariants({ variant: 'dot' }), className)}
+        />
+      );
+    }
+
+    if (typeof count !== 'number' || !Number.isFinite(count) || count <= 0) {
+      return null;
+    }
+
+    return (
+      <span
+        ref={ref}
+        role={
+          props['aria-label'] || props['aria-labelledby'] ? 'img' : undefined
+        }
+        {...props}
+        className={cn(badgeVariants({ variant }), className)}
+      >
+        {count > BADGE_MAX ? `${BADGE_MAX}+` : count}
+      </span>
+    );
+  },
 );
+
+Badge.displayName = 'Badge';
 
 export default Badge;

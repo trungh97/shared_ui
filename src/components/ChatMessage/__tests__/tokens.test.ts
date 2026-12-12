@@ -2,7 +2,12 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 /** The message sources that must style with Parley tokens only (AC-10). */
-const SOURCES = ['ChatMessage.tsx', 'variants.ts'];
+const SOURCES = [
+  'ChatMessage.tsx',
+  'variants.ts',
+  'DaySeparator.tsx',
+  'UnreadSeparator.tsx',
+];
 
 const FORBIDDEN: [string, RegExp][] = [
   ['a hex colour', /#[0-9a-fA-F]{3,8}\b/],

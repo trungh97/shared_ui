@@ -11,3 +11,4 @@ export * from './Divider';
 export * from './Popover';
 export * from './Skeleton';
 export * from './Modal';
+export * from './Switch';

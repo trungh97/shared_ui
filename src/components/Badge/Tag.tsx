@@ -21,7 +21,7 @@ export const tagVariants = cva(
 );
 
 export interface TagProps
-  extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'content'> {
+  extends Omit<React.HTMLAttributes<HTMLSpanElement>, 'content' | 'color'> {
   /** neutral (default) · brand · success · warning · danger. */
   tone?: TagTone;
   /**

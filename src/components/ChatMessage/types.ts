@@ -16,5 +16,5 @@ export const MessageStatusText: {
   SENT: 'Sent',
   DELIVERED: 'Delivered',
   SEEN: 'Seen',
-  ERROR: 'Error',
+  ERROR: 'Not sent.',
 };

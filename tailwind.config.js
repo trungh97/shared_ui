@@ -125,6 +125,8 @@ module.exports = {
       /** `3`: the border of the xl avatar's presence dot. */
       borderWidth: { 3: '3px' },
       fontFamily: parleyFontFamily,
+      /** `bubble`: a message bubble's width cap, `min(76%, 520px)` in Parley's Message CSS (no token). */
+      maxWidth: { bubble: 'min(76%, 520px)' },
       boxShadow: {
         ...parleyBoxShadow,
         'button-normal': '0px 1px 2px rgba(10, 12.67, 18, 0.05)',

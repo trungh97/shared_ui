@@ -1,141 +1,44 @@
 import { formatChatDate } from '@utils/date';
-import { cva, VariantProps } from 'class-variance-authority';
-import { clsx } from 'clsx';
 import { Locale } from 'date-fns';
-import React from 'react';
+import React, { forwardRef } from 'react';
+import { cn } from '../../utils/cn';
 import { Avatar } from '../Avatar';
+import { CheckIcon } from '../Icons/CheckIcon';
+import { ErrorCircleIcon } from '../Icons/ErrorCircleIcon';
 import {
   GroupPosition,
   MessageStatus,
   MessageStatusText,
   MessageType,
 } from './types';
-
-const messageContainerStyles = cva('flex gap-3', {
-  variants: {
-    type: {
-      received: 'flex-row',
-      sent: 'flex-row-reverse',
-    },
-    groupPosition: {
-      start: 'px-4 pt-4',
-      middle: 'px-4 pt-1',
-      end: 'px-4 pt-1 pb-4',
-      undefined: 'p-4',
-    },
-  },
-});
-
-const messageBubbleStyles = cva('flex-1 flex flex-col gap-1.5', {
-  variants: {
-    type: {
-      received: 'items-start',
-      sent: 'items-end',
-    },
-    groupPosition: {
-      start: '',
-      middle: '',
-      end: '',
-      undefined: '',
-    },
-  },
-  compoundVariants: [
-    {
-      type: 'received',
-      groupPosition: 'middle',
-      className: 'pl-[52px]',
-    },
-    {
-      type: 'received',
-      groupPosition: 'end',
-      className: 'pl-[52px]',
-    },
-  ],
-});
-
-const messageTextStyles = cva(
-  'px-3.5 py-2.5 text-base leading-6 font-normal break-words max-w-xs',
-  {
-    variants: {
-      type: {
-        received: 'bg-gray-100 text-gray-900',
-        sent: 'bg-brand-600 text-white',
-      },
-      groupPosition: {
-        start: '',
-        middle: 'rounded-lg',
-        end: '',
-      },
-    },
-    defaultVariants: {
-      type: 'received',
-      groupPosition: undefined,
-    },
-    compoundVariants: [
-      {
-        type: 'received',
-        groupPosition: undefined,
-        className:
-          'bg-gray-100 text-gray-900 rounded-r-lg rounded-bl-lg rounded-tl-sm',
-      },
-      {
-        type: 'sent',
-        groupPosition: undefined,
-        className:
-          'bg-brand-600 text-white rounded-l-lg rounded-tr-lg rounded-br-sm',
-      },
-      {
-        type: 'received',
-        groupPosition: 'start',
-        className: 'rounded-tl-lg rounded-r-lg rounded-bl-sm',
-      },
-      {
-        type: 'received',
-        groupPosition: 'end',
-        className: 'rounded-bl-lg rounded-r-lg rounded-tl-sm',
-      },
-      {
-        type: 'sent',
-        groupPosition: 'start',
-        className: 'rounded-tr-lg rounded-l-lg rounded-br-sm',
-      },
-      {
-        type: 'sent',
-        groupPosition: 'end',
-        className: 'rounded-br-lg rounded-l-lg rounded-tr-sm',
-      },
-    ],
-  },
-);
-
-const messageHeaderStyles = cva('flex items-center gap-2', {
-  variants: {
-    type: {
-      received: 'flex-row',
-      sent: 'flex-row-reverse',
-    },
-  },
-});
+import {
+  bubbleVariants,
+  messageRowVariants,
+  messageStackVariants,
+  retryButtonClassName,
+  statusVariants,
+} from './variants';
 
 export interface ChatMessageProps
-  extends VariantProps<typeof messageContainerStyles> {
-  /** The avatar URL for the sender */
-  // if the type is 'received', the avatar must has value, otherwise it can be null
-  // if the type is 'sent', the avatar can be null
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
+  /** The sender's avatar URL. Without one, a received message shows the sender's initials. */
   avatarUrl: string | null;
   /** The name of the message sender */
   senderName?: string | null;
   /** The message content */
   message: string;
-  /** The timestamp for the message */
+  /** The timestamp for the message (ISO 8601) */
   timestamp: string;
-  /** Whether the sender is online */
+  /** Whether the sender is online: adds a presence dot to the avatar. */
   isOnline?: boolean;
   /** Message type - received or sent */
   type?: MessageType;
-  /** Additional className for the container */
+  /** Additional className for the row */
   className?: string;
-  /** Whether the message is the middle of a group */
+  /**
+   * Where the message sits in its sender's group: `start`, `middle`, `end`, or unset for a
+   * message on its own. The first message shows the time (and name), the last one the avatar.
+   */
   groupPosition?: GroupPosition;
   /** Message status */
   status?: MessageStatus;
@@ -147,102 +50,127 @@ export interface ChatMessageProps
   onRetry?: () => void;
   /** Label of the Retry action. Defaults to "Retry". */
   retryLabel?: string;
-  /** Name shown above the current user's own messages. Defaults to "You". */
+  /**
+   * Sender label of the current user's own messages, read by screen readers before the time.
+   * Defaults to "You". Not shown: Parley shows no name on your own messages.
+   */
   selfLabel?: string;
+  /**
+   * Show the sender's name above a received group (group conversations). `false` hides it, for 1:1
+   * chats; screen readers still read it. Defaults to `true`.
+   */
+  showSenderName?: boolean;
   /** date-fns locale used to format the timestamp. Defaults to English. */
   locale?: Locale;
 }
 
-export const ChatMessage: React.FC<ChatMessageProps> = ({
-  senderName,
-  message,
-  timestamp,
-  isOnline = false,
-  type = 'received',
-  className,
-  avatarUrl = null,
-  groupPosition = undefined,
-  status = MessageStatus.SENT,
-  showStatus = false,
-  statusText,
-  onRetry,
-  retryLabel = 'Retry',
-  selfLabel = 'You',
-  locale,
-}) => {
-  const isShowingNameAndTimestamp =
-    groupPosition === 'start' || groupPosition === undefined;
+/**
+ * One message of a Parley message group (`pl-msg`). Render one per message, in order, with its
+ * `groupPosition`: consecutive rows then read as a group of bubbles 2px apart.
+ */
+export const ChatMessage = forwardRef<HTMLDivElement, ChatMessageProps>(
+  (
+    {
+      senderName,
+      message,
+      timestamp,
+      isOnline = false,
+      type = 'received',
+      className,
+      avatarUrl = null,
+      groupPosition = undefined,
+      status = MessageStatus.SENT,
+      showStatus = false,
+      statusText,
+      onRetry,
+      retryLabel = 'Retry',
+      selfLabel = 'You',
+      showSenderName = true,
+      locale,
+      ...props
+    },
+    ref,
+  ) => {
+    const position = groupPosition ?? 'single';
+    const received = type === 'received';
+    const opensGroup = position === 'single' || position === 'start';
+    const closesGroup = position === 'single' || position === 'end';
+    const isError = status === MessageStatus.ERROR;
+    // Received: the sender's name (shown, or read only); sent: `selfLabel`, read only.
+    const senderLabel = received ? senderName?.trim() : selfLabel.trim();
 
-  const isShowingAvatar =
-    type === 'received' &&
-    avatarUrl &&
-    groupPosition !== 'end' &&
-    groupPosition !== 'middle';
+    return (
+      <div
+        ref={ref}
+        className={cn(messageRowVariants({ type, position }), className)}
+        {...props}
+      >
+        {received &&
+          (closesGroup ? (
+            <Avatar
+              src={avatarUrl}
+              name={senderName}
+              size="sm"
+              presence={isOnline ? 'online' : undefined}
+            />
+          ) : (
+            <span
+              aria-hidden="true"
+              data-avatar-slot
+              className="size-avatar-sm shrink-0"
+            />
+          ))}
 
-  const dateTime = formatChatDate(timestamp, locale);
+        <div className={messageStackVariants({ type })}>
+          {opensGroup && (
+            <div className="px-1 pb-0.5 font-sans text-meta tabular-nums text-ink-subtle">
+              {senderLabel && (
+                <>
+                  <span
+                    className={
+                      received && showSenderName
+                        ? 'me-1.5 font-semibold text-ink-muted'
+                        : 'sr-only'
+                    }
+                  >
+                    {senderLabel}
+                  </span>
+                  {/* Screen readers hear "You, 09:44" rather than "You09:44". */}
+                  <span className="sr-only">, </span>
+                </>
+              )}
+              <time dateTime={timestamp}>
+                {formatChatDate(timestamp, locale)}
+              </time>
+            </div>
+          )}
 
-  return (
-    <div
-      className={messageContainerStyles({
-        type,
-        className,
-        groupPosition,
-      })}
-    >
-      {/* Avatar with online indicator */}
-      {isShowingAvatar && (
-        <Avatar
-          src={avatarUrl}
-          name={senderName}
-          size="md"
-          presence={isOnline ? 'online' : undefined}
-        />
-      )}
+          <p className={bubbleVariants({ type, position })}>{message}</p>
 
-      {/* Message content */}
-      <div className={messageBubbleStyles({ type, groupPosition })}>
-        {/* Name and timestamp */}
-        {isShowingNameAndTimestamp && (
-          <div className={messageHeaderStyles({ type })}>
-            <span className="text-sm font-medium leading-5 text-gray-700">
-              {type === 'sent' ? selfLabel : senderName}
-            </span>
-            <span className="leading-4.5 text-xs font-normal text-gray-600">
-              {dateTime}
-            </span>
-          </div>
-        )}
-
-        {/* Message bubble */}
-        <div className={messageTextStyles({ type, groupPosition })}>
-          {message}
+          {showStatus && (
+            <div className={statusVariants({ error: isError })}>
+              {status === MessageStatus.SEEN && (
+                <CheckIcon size={14} className="shrink-0" />
+              )}
+              {isError && <ErrorCircleIcon size={14} className="shrink-0" />}
+              <span>{statusText ?? MessageStatusText[status]}</span>
+              {isError && onRetry && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className={retryButtonClassName}
+                >
+                  {retryLabel}
+                </button>
+              )}
+            </div>
+          )}
         </div>
-
-        {/* Message status text */}
-        {showStatus && (
-          <div
-            className={clsx(
-              'mt-1 min-h-[18px] text-xs',
-              status === MessageStatus.ERROR
-                ? 'text-error-600'
-                : 'text-gray-500',
-            )}
-          >
-            {statusText ?? MessageStatusText[status]}
-            {status === MessageStatus.ERROR && onRetry && (
-              <button
-                type="button"
-                onClick={onRetry}
-                className="ml-1 font-medium underline hover:text-error-700"
-              >
-                {retryLabel}
-              </button>
-            )}
-          </div>
-        )}
       </div>
-    </div>
-  );
-};
+    );
+  },
+);
+
+ChatMessage.displayName = 'ChatMessage';
 
 export default ChatMessage;

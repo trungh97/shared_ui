@@ -39,7 +39,6 @@
   "homepage": "https://github.com/trungh97/shared_ui#readme",
   "dependencies": {
     "@floating-ui/react": "^0.27.8",
-    "axios": "^1.7.9",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "react": "18.3.1",
@@ -74,7 +73,6 @@
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.1",
     "@types/webpack": "^5.28.5",
-    "@webpack-cli/generators": "^3.0.7",
     "autoprefixer": "^10.4.20",
     "babel-loader": "^9.2.1",
     "css-loader": "^7.1.2",
@@ -104,6 +102,7 @@
     "typescript-eslint": "^8.17.0",
     "typescript-transform-paths": "^3.5.3",
     "webpack": "^5.96.1",
+    "webpack-cli": "^5.1.4",
     "webpack-dev-server": "^5.1.0"
   },
   "lint-staged": {
@@ -121,5 +120,12 @@
     "tailwind.config.js",
     "tokens/**/*",
     "fonts.css"
-  ]
+  ],
+  "overrides": {
+    "websocket-driver": "^0.8.3",
+    "webpack-dev-middleware": "^7.4.6",
+    "postcss-load-config": {
+      "yaml": "^2.8.3"
+    }
+  }
 }

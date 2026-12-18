@@ -111,7 +111,13 @@ module.exports = {
        * `0.75` 3px, the switch knob's inset.
        * `typing-indicator`: the 38px row of the typing dots (Parley's Message CSS, no token).
        */
-      spacing: { ...parleySpacing, 0.75: '3px', 4.5: '18px', 6.5: '26px', 'typing-indicator': '38px' },
+      spacing: {
+        ...parleySpacing,
+        0.75: '3px',
+        4.5: '18px',
+        6.5: '26px',
+        'typing-indicator': '38px',
+      },
       /** `120`: Parley's switch transition (its CSS has no motion token for it). */
       transitionDuration: { 120: '120ms' },
       screens: parleyScreens,
@@ -126,8 +132,11 @@ module.exports = {
       /** `3`: the border of the xl avatar's presence dot. */
       borderWidth: { 3: '3px' },
       fontFamily: parleyFontFamily,
-      /** `bubble`: a message bubble's width cap, `min(76%, 520px)` in Parley's Message CSS (no token). */
-      maxWidth: { bubble: 'min(76%, 520px)' },
+      /**
+       * `bubble`: a message bubble's width cap, `min(76%, 520px)` in Parley's Message CSS (no token).
+       * `empty-state`: an empty state's width cap, 340px in Parley's EmptyState CSS (no token).
+       */
+      maxWidth: { bubble: 'min(76%, 520px)', 'empty-state': '340px' },
       boxShadow: {
         ...parleyBoxShadow,
         'button-normal': '0px 1px 2px rgba(10, 12.67, 18, 0.05)',

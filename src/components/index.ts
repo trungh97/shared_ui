@@ -9,6 +9,7 @@ export * from './Avatar';
 export * from './ChatMessage';
 export * from './Divider';
 export * from './Popover';
+export * from './Menu';
 export * from './Skeleton';
 export * from './Modal';
 export * from './Switch';

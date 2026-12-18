@@ -35,7 +35,10 @@ const twMerge = extendTailwindMerge({
       'font-size': [{ text: [...textStyles, 'avatar-xs', 'badge'] }],
       shadow: [{ shadow: shadows }],
       z: [{ z: zLayers }],
-      'max-w': [{ 'max-w': ['bubble', 'empty-state'] }],
+      'max-w': [{ 'max-w': ['bubble', 'empty-state', 'popover'] }],
+      'max-h': [{ 'max-h': ['popover'] }],
+      'min-w': [{ 'min-w': ['menu'] }],
+      animate: [{ animate: ['floating-in'] }],
     },
   },
 });

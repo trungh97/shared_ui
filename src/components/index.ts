@@ -12,3 +12,4 @@ export * from './Popover';
 export * from './Skeleton';
 export * from './Modal';
 export * from './Switch';
+export * from './Banner';

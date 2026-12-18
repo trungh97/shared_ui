@@ -1,13 +1,26 @@
 import { Placement } from '@floating-ui/react';
 import type { Meta, StoryObj } from '@storybook/react';
 import React from 'react';
-import { Popover } from '../components';
-import { Button } from '../components/Button';
+import { Button } from '@components/Button';
+import { Popover } from '@components/Popover';
+import { Text } from '@components/Text';
+
+const DOCS = `
+A small floating panel anchored to its trigger (\`children\`) and opened by hover, click or focus.
+It sits on the Parley floating surface (\`surface-raised\`, a \`border\`, \`radius-md\`,
+\`shadow-md\`) with an arrow whose tip is 4px from the trigger, and opens with a 200ms fade (none
+under reduced motion). Escape or a click outside closes it. It is safe inside a \`Modal\`. For a
+list of actions, use \`Menu\`. Use the toolbar's Theme to check light and dark.
+`;
 
 const meta: Meta<typeof Popover> = {
   title: 'Components/Popover',
   component: Popover,
   tags: ['autodocs'],
+  parameters: {
+    layout: 'centered',
+    docs: { description: { component: DOCS } },
+  },
   argTypes: {
     placement: {
       control: 'select',
@@ -30,68 +43,68 @@ const meta: Meta<typeof Popover> = {
       control: 'select',
       options: ['hover', 'click', 'focus'],
     },
+    children: { control: false },
   },
+  decorators: [
+    (Story) => (
+      <div className="flex min-h-64 items-center justify-center p-16">
+        <Story />
+      </div>
+    ),
+  ],
 };
 
 export default meta;
 type Story = StoryObj<typeof Popover>;
 
-const CenterWrapper = ({ children }: { children: React.ReactNode }) => (
-  <div className="flex h-[300vh] w-[300vw] items-center justify-center">
-    {children}
-  </div>
-);
-
-export const Basic: Story = {
+/** Opens on hover (the default trigger). */
+export const Hover: Story = {
   args: {
-    content: 'This is a basic popover',
-    children: <Button label="Hover me" />,
+    content: 'Messages are end-to-end encrypted.',
+    children: <Button variant="secondary" label="Hover me" />,
   },
 };
 
-export const LongContent: Story = {
+/** Opens and closes on click; Escape or a click outside also closes it. */
+export const Click: Story = {
   args: {
+    trigger: 'click',
+    placement: 'bottom-start',
+    content: 'Only people in this chat can see it.',
+    children: <Button variant="secondary" label="Click me" />,
+  },
+};
+
+/** Opens while the trigger has focus (Tab to it). */
+export const Focus: Story = {
+  args: {
+    trigger: 'focus',
+    placement: 'right',
+    content: 'Use 8 or more characters.',
+    children: <Button variant="secondary" label="Focus me" />,
+  },
+};
+
+/** Long content is capped and scrolls inside the panel. */
+export const LongContent: Story = {
+  name: 'Long content',
+  args: {
+    trigger: 'click',
     content: (
-      <div>
-        <p className="mb-2">This is a detailed explanation of the feature:</p>
-        <ul className="list-disc space-y-2 pl-4">
-          <li>
-            First point of interest with some additional details that make this
-            line longer than usual.
-          </li>
-          <li>
-            Second important aspect that needs to be highlighted for the user's
-            understanding.
-          </li>
-          <li>
-            Third consideration that might affect the user's decision making
-            process.
-          </li>
-          <li>
-            Fourth element that completes the set of information needed for
-            proper context.
-          </li>
-          <li>
-            Fifth and final point that wraps up the explanation with a
-            concluding remark.
-          </li>
-        </ul>
-        <p className="mt-2">Additional notes:</p>
-        <p className="text-sm text-gray-600">
-          This is some supplementary information that provides more context
-          about the feature. It includes details about implementation, usage
-          scenarios, and potential edge cases that users should be aware of when
-          working with this component.
-        </p>
+      <div className="flex flex-col gap-2">
+        {[
+          'Messages are delivered as soon as the other person is online.',
+          'Read receipts show when a message has been seen.',
+          'Muted chats still collect unread messages, without notifications.',
+          'Archived chats come back when a new message arrives.',
+          'Deleting a message removes it for everyone in the chat.',
+        ].map((line) => (
+          <Text key={line} variant="caption">
+            {line}
+          </Text>
+        ))}
       </div>
     ),
-    children: <Button label="Show Details" />,
+    children: <Button variant="secondary" label="Show details" />,
   },
-  decorators: [
-    (Story) => (
-      <CenterWrapper>
-        <Story />
-      </CenterWrapper>
-    ),
-  ],
 };

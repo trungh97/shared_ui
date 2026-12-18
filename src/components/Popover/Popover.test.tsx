@@ -203,6 +203,62 @@ describe('Popover', () => {
   });
 });
 
+describe('Popover inside a Popover', () => {
+  it('keeps both open on a press inside the inner one, and its click runs', async () => {
+    const onInner = jest.fn();
+    render(
+      <>
+        <button type="button">Outside</button>
+        <Popover
+          trigger="click"
+          content={
+            <Popover
+              trigger="click"
+              content={
+                <button type="button" onClick={onInner}>
+                  Inner action
+                </button>
+              }
+            >
+              <button type="button">Open inner</button>
+            </Popover>
+          }
+        >
+          <button type="button">Open outer</button>
+        </Popover>
+      </>,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open outer' }));
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Open inner' }));
+    });
+    const inner = screen.getByRole('button', { name: 'Inner action' });
+    await act(async () => {
+      fireEvent.pointerDown(inner);
+      fireEvent.mouseDown(inner);
+      fireEvent.click(inner);
+    });
+
+    expect(onInner).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole('button', { name: 'Open inner' }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'Inner action' }),
+    ).toBeInTheDocument();
+
+    await act(async () => {
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Outside' }));
+    });
+    expect(
+      screen.queryByRole('button', { name: 'Open inner' }),
+    ).not.toBeInTheDocument();
+  });
+});
+
 describe('transformOriginFor', () => {
   it.each([
     ['bottom', 'center top'],

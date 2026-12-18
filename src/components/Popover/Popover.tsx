@@ -26,6 +26,7 @@ import {
   floatingSurfaceClasses,
   transformOriginFor,
 } from './surface';
+import { useOutsidePress } from './useOutsidePress';
 import { withFloatingTree } from './withFloatingTree';
 
 /** An element that can anchor a floating panel: it takes a ref and event handlers. */
@@ -90,13 +91,16 @@ const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
     });
     const click = useClick(context, { enabled: trigger === 'click' });
     const focus = useFocus(context, { enabled: trigger === 'focus' });
-    const dismiss = useDismiss(context);
+    // Escape only: outside presses go through useOutsidePress, which also works inside a Modal.
+    const dismiss = useDismiss(context, { outsidePress: false });
+    const outsidePress = useOutsidePress(context);
 
     const { getReferenceProps, getFloatingProps } = useInteractions([
       hover,
       click,
       dismiss,
       focus,
+      outsidePress,
     ]);
 
     const floatingRef = useMergeRefs([refs.setFloating, ref]);

@@ -7,6 +7,7 @@ import {
   waitFor,
 } from '@testing-library/react';
 import React from 'react';
+import { Popover } from '../Popover';
 import { Modal } from './Modal';
 
 const renderModal = (open = true, onClose = jest.fn()) => {
@@ -139,5 +140,101 @@ describe('Modal', () => {
     expect(
       screen.getByRole('button', { name: 'Outside', hidden: true }),
     ).toBeInTheDocument();
+  });
+});
+
+describe('Modal with a Popover inside', () => {
+  const renderNested = () => {
+    const onClose = jest.fn();
+    render(
+      <Modal open onClose={onClose} title="Contacts">
+        <input aria-label="Name" />
+        <Popover
+          trigger="click"
+          content={<button type="button">Inside popover</button>}
+        >
+          <button type="button">More</button>
+        </Popover>
+      </Modal>,
+    );
+    return { onClose };
+  };
+
+  // As in a browser: the modal has settled its initial focus, and clicking the trigger focuses it.
+  const openPopover = async () => {
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus(),
+    );
+    await act(async () => {
+      const trigger = screen.getByRole('button', { name: 'More' });
+      trigger.focus();
+      fireEvent.click(trigger);
+    });
+    expect(screen.getByRole('button', { name: 'More' })).toHaveFocus();
+    return screen.getByRole('button', { name: 'Inside popover' });
+  };
+
+  it('stays open on a press inside the popover', async () => {
+    const { onClose } = renderNested();
+    const inside = await openPopover();
+
+    await act(async () => {
+      fireEvent.pointerDown(inside);
+      fireEvent.mouseDown(inside);
+      fireEvent.click(inside);
+    });
+
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeInTheDocument();
+  });
+
+  it('closes the popover, not itself, on a press elsewhere in the modal', async () => {
+    const { onClose } = renderNested();
+    await openPopover();
+
+    await act(async () => {
+      fireEvent.pointerDown(screen.getByLabelText('Name'));
+      fireEvent.mouseDown(screen.getByLabelText('Name'));
+    });
+
+    expect(
+      screen.queryByRole('button', { name: 'Inside popover' }),
+    ).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it('closes the popover on the first Escape and itself on the second', async () => {
+    const { onClose } = renderNested();
+    await openPopover();
+
+    await act(async () => {
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+    });
+
+    expect(
+      screen.queryByRole('button', { name: 'Inside popover' }),
+    ).not.toBeInTheDocument();
+    expect(onClose).not.toHaveBeenCalled();
+
+    await act(async () => {
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+    });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('still closes on a press outside both', async () => {
+    const { onClose } = renderNested();
+    await openPopover();
+
+    await act(async () => {
+      fireEvent.pointerDown(screen.getByTestId('modal-backdrop'));
+      fireEvent.mouseDown(screen.getByTestId('modal-backdrop'));
+    });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(
+      screen.queryByRole('button', { name: 'Inside popover' }),
+    ).not.toBeInTheDocument();
   });
 });

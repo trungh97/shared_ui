@@ -2,9 +2,10 @@ import { FloatingTree, useFloatingParentNodeId } from '@floating-ui/react';
 import React, { forwardRef } from 'react';
 
 /**
- * Puts a floating component (Popover, Menu, Modal) in a floating-ui tree: it joins the tree of the
- * floating component around it, or starts one when there is none. Inside the tree, a press in a
- * child (a Menu inside a Modal) counts as inside its parents, and Escape closes only the child.
+ * Puts a floating component (Popover, Menu) in a floating-ui tree: it joins the tree of the
+ * floating component around it, or starts one when there is none, so these components can nest
+ * (Escape closes only the innermost). `Modal` deliberately stays out of the tree: as a parent it
+ * would wait for an open child to handle Escape even when that child doesn't hold focus.
  *
  * The wrapped component calls `useFloatingNodeId()`, passes it to `useFloating({ nodeId })` and
  * renders inside `<FloatingNode id={nodeId}>`.

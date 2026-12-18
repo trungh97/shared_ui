@@ -135,8 +135,13 @@ module.exports = {
       /**
        * `bubble`: a message bubble's width cap, `min(76%, 520px)` in Parley's Message CSS (no token).
        * `empty-state`: an empty state's width cap, 340px in Parley's EmptyState CSS (no token).
+       * `popover`: a Popover's width cap, 300px (no Parley token).
        */
-      maxWidth: { bubble: 'min(76%, 520px)', 'empty-state': '340px' },
+      maxWidth: { bubble: 'min(76%, 520px)', 'empty-state': '340px', popover: '300px' },
+      /** `popover`: the tallest a Popover's content grows before it scrolls (no Parley token). */
+      maxHeight: { popover: '200px' },
+      /** `menu`: a Menu panel's minimum width, 220px in Parley's Menu CSS (no token). */
+      minWidth: { menu: '220px' },
       boxShadow: {
         ...parleyBoxShadow,
         'button-normal': '0px 1px 2px rgba(10, 12.67, 18, 0.05)',
@@ -161,6 +166,11 @@ module.exports = {
           from: { opacity: 1 },
           to: { opacity: 0 },
         },
+        /** Menus and popovers open with a short fade and scale (Parley's Menu README: 200ms). */
+        'floating-in': {
+          from: { opacity: '0', transform: 'scale(0.96)' },
+          to: { opacity: '1', transform: 'scale(1)' },
+        },
         /** Parley's typing dots (`pl-typing`). */
         typing: {
           '0%, 60%, 100%': { opacity: '0.35', transform: 'translateY(0)' },
@@ -170,6 +180,8 @@ module.exports = {
       animation: {
         'message-fade-in':
           'message-fade-in 0.3s ease-in-out forwards, fade-out 0.3s ease 2.7s forwards',
+        /** Opening a Menu or Popover; Parley has no motion token for its 200ms. */
+        'floating-in': 'floating-in 200ms ease-out',
         /** The three typing dots, each 0.15s after the one before. */
         'typing-1': 'typing 1.2s ease-in-out infinite',
         'typing-2': 'typing 1.2s ease-in-out 0.15s infinite',

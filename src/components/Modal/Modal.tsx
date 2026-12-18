@@ -33,9 +33,10 @@ export interface ModalProps
  * A dialog rendered in a portal over a backdrop. While open, focus stays inside it and
  * the rest of the page is hidden from assistive technology.
  *
- * A press anywhere outside the panel closes it. Content that a child renders in its own
- * plain portal (for example `Popover`, which uses `createPortal`) counts as outside, so
- * don't nest one inside a Modal yet.
+ * A press anywhere outside the panel closes it. A `Popover` or `Menu` inside it is safe: a
+ * press inside them doesn't close the modal, and Escape closes them first while they hold
+ * focus. They stack at `z-overlay` (100), above this backdrop's `z-50`; if the backdrop moves
+ * to Parley's `z-modal` (200), nested floating panels have to move above it.
  */
 export const Modal = forwardRef<HTMLDivElement, ModalProps>(
   (

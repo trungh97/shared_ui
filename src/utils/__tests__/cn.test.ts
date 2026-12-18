@@ -22,6 +22,8 @@ describe('cn', () => {
     expect(cn('size-8', 'size-avatar-lg')).toBe('size-avatar-lg');
     expect(cn('w-80', 'w-sidebar-width')).toBe('w-sidebar-width');
     expect(cn('max-w-xl', 'max-w-content-max')).toBe('max-w-content-max');
+    expect(cn('max-w-empty-state', 'max-w-sm')).toBe('max-w-sm');
+    expect(cn('max-w-none', 'max-w-empty-state')).toBe('max-w-empty-state');
     expect(cn('min-h-10', 'min-h-touch-min')).toBe('min-h-touch-min');
     expect(cn('z-10', 'z-modal')).toBe('z-modal');
   });

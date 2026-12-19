@@ -9,7 +9,7 @@ import {
   useMergeRefs,
   useRole,
 } from '@floating-ui/react';
-import React, { forwardRef } from 'react';
+import React, { forwardRef, useRef } from 'react';
 import { cn } from '@utils/cn';
 import { Button } from '../Button';
 import { CloseIcon } from '../Icons';
@@ -99,7 +99,17 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
 
     // `mousedown` so that a drag that starts inside the panel and ends on the scrim doesn't
     // close it.
-    const dismiss = useDismiss(context, { outsidePressEvent: 'mousedown' });
+    const scrimRef = useRef<HTMLDivElement>(null);
+    const dismiss = useDismiss(context, {
+      outsidePressEvent: 'mousedown',
+      // The press closes the dialog and focus goes back to the opener before the browser's own
+      // `mousedown` handling, which would then move focus to the body. A press on the scrim has
+      // nothing to focus, so prevent it.
+      outsidePress: (event) => {
+        if (event.target === scrimRef.current) event.preventDefault();
+        return true;
+      },
+    });
     const role = useRole(context, { role: 'dialog' });
     const { getFloatingProps } = useInteractions([dismiss, role]);
 
@@ -113,6 +123,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
           lockScroll
           className={dialogOverlayVariants({ presentation })}
           data-testid="modal-backdrop"
+          ref={scrimRef}
         >
           <FloatingFocusManager context={context} initialFocus={initialFocus}>
             <div

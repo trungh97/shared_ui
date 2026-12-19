@@ -6,9 +6,11 @@ import {
   screen,
   waitFor,
 } from '@testing-library/react';
-import React from 'react';
+import React, { createRef } from 'react';
+import { Button } from '../Button';
+import { Menu, MenuItem } from '../Menu';
 import { Popover } from '../Popover';
-import { Modal } from './Modal';
+import { Dialog, Modal } from '.';
 
 const renderModal = (open = true, onClose = jest.fn()) => {
   const utils = render(
@@ -236,5 +238,186 @@ describe('Modal with a Popover inside', () => {
     expect(
       screen.queryByRole('button', { name: 'Inside popover' }),
     ).not.toBeInTheDocument();
+  });
+});
+
+describe('Dialog', () => {
+  const panel = () => screen.getByRole('dialog');
+
+  it('is the component exported as Modal', () => {
+    expect(Modal).toBe(Dialog);
+  });
+
+  it('renders the Parley dialog panel over the scrim, at the modal layer', () => {
+    render(
+      <Dialog open onClose={jest.fn()} title="Leave Design review?">
+        Body
+      </Dialog>,
+    );
+
+    expect(panel()).toHaveClass(
+      'max-w-dialog',
+      'gap-4',
+      'p-6',
+      'rounded-parley-xl',
+      'bg-surface-raised',
+      'shadow-parley-lg',
+    );
+    expect(screen.getByTestId('modal-backdrop')).toHaveClass(
+      'z-modal',
+      'bg-scrim',
+    );
+  });
+
+  it('is 560px wide with size="wide"', () => {
+    render(
+      <Dialog open onClose={jest.fn()} title="New message" size="wide">
+        Body
+      </Dialog>,
+    );
+
+    expect(panel()).toHaveClass('max-w-dialog-wide');
+    expect(panel()).not.toHaveClass('max-w-dialog');
+  });
+
+  it('styles the title, the body and the actions', () => {
+    render(
+      <Dialog
+        open
+        onClose={jest.fn()}
+        title="Leave Design review?"
+        actions={
+          <>
+            <Button variant="secondary" label="Stay" />
+            <Button variant="danger" label="Leave group" />
+          </>
+        }
+      >
+        You will stop receiving messages from this group.
+      </Dialog>,
+    );
+
+    const title = screen.getByRole('heading', {
+      level: 2,
+      name: 'Leave Design review?',
+    });
+    expect(title).toHaveClass('font-display', 'text-title', 'text-ink');
+    expect(
+      screen.getByText('You will stop receiving messages from this group.'),
+    ).toHaveClass('text-body', 'text-ink-muted', 'overflow-y-auto');
+    const actions = screen.getByRole('button', { name: 'Stay' }).parentElement;
+    expect(actions).toHaveClass('flex', 'justify-end', 'gap-2');
+    expect(actions).toContainElement(
+      screen.getByRole('button', { name: 'Leave group' }),
+    );
+  });
+
+  it('renders no footer without actions', () => {
+    render(
+      <Dialog open onClose={jest.fn()} title="Contacts">
+        Body
+      </Dialog>,
+    );
+
+    expect(screen.queryByTestId('dialog-actions')).not.toBeInTheDocument();
+  });
+
+  it('shows a Parley icon close button by default', () => {
+    render(
+      <Dialog open onClose={jest.fn()} title="Contacts">
+        Body
+      </Dialog>,
+    );
+
+    const close = screen.getByRole('button', { name: 'Close' });
+    expect(close).toHaveClass('focus-visible:outline-focus');
+    expect(close.querySelector('svg')).toBeInTheDocument();
+  });
+
+  it('hides the close button with showCloseButton={false}', () => {
+    render(
+      <Dialog
+        open
+        onClose={jest.fn()}
+        title="Leave Design review?"
+        showCloseButton={false}
+        actions={<Button variant="secondary" label="Stay" />}
+      />,
+    );
+
+    expect(
+      screen.queryByRole('button', { name: 'Close' }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Stay' })).toBeInTheDocument();
+  });
+
+  it('passes className and props through and forwards its ref to the panel', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <Dialog
+        ref={ref}
+        open
+        onClose={jest.fn()}
+        title="Contacts"
+        className="h-96"
+        data-testid="contacts"
+      >
+        Body
+      </Dialog>,
+    );
+
+    expect(ref.current).toBe(panel());
+    expect(panel()).toHaveClass('h-96', 'rounded-parley-xl');
+    expect(panel()).toHaveAttribute('data-testid', 'contacts');
+  });
+
+  it('stacks a Popover inside it at the modal layer', async () => {
+    render(
+      <Dialog open onClose={jest.fn()} title="Contacts">
+        <Popover trigger="click" content="Details">
+          <button type="button">More</button>
+        </Popover>
+      </Dialog>,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    });
+
+    const layer = screen.getByTestId('popover-panel').parentElement;
+    expect(layer).toHaveClass('z-modal');
+    expect(layer).not.toHaveClass('z-overlay');
+  });
+
+  it('stacks a Menu inside it at the modal layer', async () => {
+    render(
+      <Dialog open onClose={jest.fn()} title="Chat">
+        <Menu trigger={<button type="button">Options</button>}>
+          <MenuItem label="Mute" onSelect={jest.fn()} />
+        </Menu>
+      </Dialog>,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Options' }));
+    });
+
+    expect(screen.getByRole('menu')).toHaveClass('z-modal');
+  });
+
+  it('leaves a Popover outside a dialog at the overlay layer', async () => {
+    render(
+      <Popover trigger="click" content="Details">
+        <button type="button">More</button>
+      </Popover>,
+    );
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'More' }));
+    });
+
+    expect(screen.getByTestId('popover-panel').parentElement).toHaveClass(
+      'z-overlay',
+    );
   });
 });

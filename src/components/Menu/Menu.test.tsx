@@ -8,7 +8,7 @@ import {
 } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import React, { createRef } from 'react';
-import { Modal } from '../Modal';
+import { Modal } from '../Dialog';
 import { Popover } from '../Popover';
 import { Menu } from './Menu';
 import { MenuHeader } from './MenuHeader';

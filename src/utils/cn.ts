@@ -30,12 +30,22 @@ const zLayers = parleyTokens.zIndex.tokens.map((token) =>
  */
 const twMerge = extendTailwindMerge({
   extend: {
-    theme: { spacing: lengths, borderRadius: radii },
+    theme: { spacing: lengths, borderRadius: [...radii, 'grip'] },
     classGroups: {
       'font-size': [{ text: [...textStyles, 'avatar-xs', 'badge'] }],
       shadow: [{ shadow: shadows }],
       z: [{ z: zLayers }],
-      'max-w': [{ 'max-w': ['bubble', 'empty-state', 'popover'] }],
+      'max-w': [
+        {
+          'max-w': [
+            'bubble',
+            'empty-state',
+            'popover',
+            'dialog',
+            'dialog-wide',
+          ],
+        },
+      ],
       'max-h': [{ 'max-h': ['popover'] }],
       'min-w': [{ 'min-w': ['menu'] }],
       animate: [{ animate: ['floating-in'] }],

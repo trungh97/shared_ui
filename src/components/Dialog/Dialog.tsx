@@ -1,0 +1,147 @@
+import {
+  FloatingFocusManager,
+  FloatingOverlay,
+  FloatingPortal,
+  useDismiss,
+  useFloating,
+  useId,
+  useInteractions,
+  useMergeRefs,
+  useRole,
+} from '@floating-ui/react';
+import React, { forwardRef } from 'react';
+import { cn } from '@utils/cn';
+import { Button } from '../Button';
+import { CloseIcon } from '../Icons';
+import { FloatingLayerContext } from '../Popover/surface';
+import {
+  dialogActionsClasses,
+  dialogBodyClasses,
+  dialogOverlayClasses,
+  dialogPanelVariants,
+  dialogTitleClasses,
+} from './variants';
+
+/** The layer a `Popover` or `Menu` inside the dialog stacks with, so it shows above it. */
+const DIALOG_LAYER = 'z-modal';
+
+// `id` is omitted because the dialog role sets the panel's id.
+export interface DialogProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title' | 'id'> {
+  /** Whether the dialog is shown. It is controlled: the parent owns this state. */
+  open: boolean;
+  /** Called when the user asks to close it: Esc, a press on the scrim or the close button. */
+  onClose: () => void;
+  /** Names the decision or the task: "Leave Design review?", "New message". */
+  title: React.ReactNode;
+  /** The body: text or form content. */
+  children?: React.ReactNode;
+  /** The footer's buttons, the main action last. Without them there is no footer. */
+  actions?: React.ReactNode;
+  /** `wide` (560px) is for task dialogs such as New message; the default is 420px. */
+  size?: 'default' | 'wide';
+  /** Show the close button in the title row. Defaults to `true`. */
+  showCloseButton?: boolean;
+  /**
+   * The element focused when the dialog opens: a ref, or the index of a tabbable element
+   * inside it. Defaults to the first tabbable element. In a destructive dialog, pass the safe
+   * choice.
+   */
+  initialFocus?: number | React.MutableRefObject<HTMLElement | null>;
+}
+
+/**
+ * A Parley dialog rendered in a portal over the scrim. While open, focus stays inside it, the
+ * page behind is hidden from assistive technology and doesn't scroll, and closing returns focus
+ * to the element that opened it.
+ *
+ * A press anywhere outside the panel closes it. A `Popover` or `Menu` inside it is safe: it
+ * stacks with the dialog's `z-modal` layer, a press inside it doesn't close the dialog, and
+ * Escape closes it first while it holds focus.
+ */
+export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
+  (
+    {
+      open,
+      onClose,
+      title,
+      children,
+      actions,
+      size,
+      showCloseButton = true,
+      className,
+      initialFocus,
+      ...props
+    },
+    ref,
+  ) => {
+    const titleId = useId();
+
+    const { refs, context } = useFloating({
+      open,
+      onOpenChange: (nextOpen) => {
+        if (!nextOpen) onClose();
+      },
+    });
+
+    // `mousedown` so that a drag that starts inside the panel and ends on the scrim doesn't
+    // close it.
+    const dismiss = useDismiss(context, { outsidePressEvent: 'mousedown' });
+    const role = useRole(context, { role: 'dialog' });
+    const { getFloatingProps } = useInteractions([dismiss, role]);
+
+    const mergedRef = useMergeRefs([refs.setFloating, ref]);
+
+    if (!open) return null;
+
+    return (
+      <FloatingPortal>
+        <FloatingOverlay
+          lockScroll
+          className={dialogOverlayClasses}
+          data-testid="modal-backdrop"
+        >
+          <FloatingFocusManager context={context} initialFocus={initialFocus}>
+            <div
+              ref={mergedRef}
+              aria-labelledby={titleId}
+              aria-modal="true"
+              className={cn(dialogPanelVariants({ size }), className)}
+              {...getFloatingProps(props)}
+            >
+              <FloatingLayerContext.Provider value={DIALOG_LAYER}>
+                <div className="flex items-start justify-between gap-4">
+                  <h2 id={titleId} className={dialogTitleClasses}>
+                    {title}
+                  </h2>
+                  {showCloseButton && (
+                    <Button
+                      variant="icon"
+                      size="sm"
+                      icon={<CloseIcon />}
+                      aria-label="Close"
+                      onClick={onClose}
+                    />
+                  )}
+                </div>
+                {children != null && (
+                  <div className={dialogBodyClasses}>{children}</div>
+                )}
+                {actions != null && (
+                  <div
+                    data-testid="dialog-actions"
+                    className={dialogActionsClasses}
+                  >
+                    {actions}
+                  </div>
+                )}
+              </FloatingLayerContext.Provider>
+            </div>
+          </FloatingFocusManager>
+        </FloatingOverlay>
+      </FloatingPortal>
+    );
+  },
+);
+
+Dialog.displayName = 'Dialog';

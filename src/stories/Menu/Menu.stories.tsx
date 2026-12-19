@@ -17,7 +17,7 @@ import {
   MenuSeparator,
   type MenuProps,
 } from '@components/Menu';
-import { Modal } from '@components/Modal';
+import { Modal } from '@components/Dialog';
 import { Text } from '@components/Text';
 import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from '@storybook/test';

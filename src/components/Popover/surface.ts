@@ -1,4 +1,5 @@
 import type { Placement } from '@floating-ui/react';
+import { createContext, useContext } from 'react';
 
 /**
  * The Parley floating surface shared by `Popover` and `Menu` (`pl-menu`): `surface-raised` with
@@ -16,6 +17,17 @@ export const floatingAnimationClasses =
 
 /** Stacks a floating panel with Parley's `z-overlay` layer (menus and popovers). */
 export const floatingLayerClasses = 'z-overlay';
+
+/**
+ * The layer class for floating panels below this point. `Dialog` sets it to its own `z-modal`:
+ * floating-ui puts a nested portal inside the dialog's portal, after its backdrop, so at the same
+ * z-index the panel shows above the dialog.
+ */
+export const FloatingLayerContext = createContext<string>(floatingLayerClasses);
+
+/** The layer class a `Popover` or `Menu` stacks with: `z-overlay`, or its dialog's layer. */
+export const useFloatingLayerClasses = (): string =>
+  useContext(FloatingLayerContext);
 
 const ORIGIN_SIDE = {
   top: 'bottom',

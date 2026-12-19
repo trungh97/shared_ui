@@ -298,13 +298,16 @@ describe('Parley static tokens', () => {
 
   it('emits the static utilities in the generated CSS', async () => {
     const css = await compile(
-      'text-body text-overline xl:block rounded-parley-lg h-control-md size-avatar-lg w-sidebar-width max-w-content-max min-h-touch-min z-modal p-16 text-display font-display medium:flex expanded:hidden',
+      'text-body text-overline xl:block rounded-parley-lg h-control-md size-avatar-lg w-sidebar-width max-w-content-max max-w-dialog max-w-dialog-wide rounded-grip min-h-touch-min z-modal p-16 text-display font-display medium:flex expanded:hidden',
     );
     expect(css).toContain('.rounded-parley-lg { border-radius: 18px }');
     expect(css).toContain('.h-control-md { height: 40px }');
     expect(css).toContain('.size-avatar-lg { width: 56px; height: 56px }');
     expect(css).toContain('.w-sidebar-width { width: 320px }');
     expect(css).toContain('.max-w-content-max { max-width: 720px }');
+    expect(css).toContain('.max-w-dialog { max-width: 420px }');
+    expect(css).toContain('.max-w-dialog-wide { max-width: 560px }');
+    expect(css).toContain('.rounded-grip { border-radius: 2px }');
     expect(css).toContain('.min-h-touch-min { min-height: 44px }');
     expect(css).toContain('.z-modal { z-index: 200 }');
     expect(css).toContain('.p-16 { padding: 4rem }');

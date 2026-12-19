@@ -421,3 +421,236 @@ describe('Dialog', () => {
     );
   });
 });
+
+describe('Dialog as a sheet', () => {
+  const Sheet = ({
+    onClose = jest.fn(),
+    ...props
+  }: Partial<React.ComponentProps<typeof Dialog>>) => (
+    <>
+      <button type="button">Opener</button>
+      <Dialog
+        open
+        onClose={onClose}
+        title="Leave Design review?"
+        presentation="sheet"
+        actions={
+          <>
+            <Button variant="secondary" size="lg" fullWidth label="Stay" />
+            <Button variant="danger" size="lg" fullWidth label="Leave group" />
+          </>
+        }
+        {...props}
+      >
+        <input aria-label="Reason" />
+      </Dialog>
+    </>
+  );
+
+  it('attaches a full-width panel to the bottom edge', () => {
+    render(<Sheet />);
+
+    expect(screen.getByTestId('modal-backdrop')).toHaveClass(
+      'items-end',
+      'z-modal',
+      'bg-scrim',
+    );
+    for (const name of ['items-center', 'p-4']) {
+      expect(screen.getByTestId('modal-backdrop')).not.toHaveClass(name);
+    }
+    const panel = screen.getByRole('dialog');
+    expect(panel).toHaveClass(
+      'w-full',
+      'gap-3',
+      'rounded-t-parley-xl',
+      'px-4',
+      'pt-2',
+      'pb-6',
+      'bg-surface-raised',
+      'shadow-parley-lg',
+    );
+    for (const name of ['max-w-dialog', 'rounded-parley-xl', 'p-6']) {
+      expect(panel).not.toHaveClass(name);
+    }
+  });
+
+  it('stays full width with size="wide"', () => {
+    render(<Sheet size="wide" />);
+
+    expect(screen.getByRole('dialog')).not.toHaveClass('max-w-dialog-wide');
+  });
+
+  it('shows a grip above the title, hidden from assistive technology', () => {
+    render(<Sheet />);
+
+    const grip = screen.getByTestId('dialog-grip');
+    expect(grip).toHaveAttribute('aria-hidden', 'true');
+    expect(grip).toHaveClass(
+      'h-1',
+      'w-9',
+      'self-center',
+      'rounded-grip',
+      'bg-border-strong',
+    );
+    expect(grip.compareDocumentPosition(screen.getByRole('heading'))).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
+    );
+  });
+
+  it('has no grip as a dialog', () => {
+    render(<Sheet presentation="dialog" />);
+
+    expect(screen.queryByTestId('dialog-grip')).not.toBeInTheDocument();
+  });
+
+  it('stacks the actions with the main action on top', () => {
+    render(<Sheet />);
+
+    const actions = screen.getByTestId('dialog-actions');
+    expect(actions).toHaveClass('flex', 'flex-col-reverse', 'gap-2');
+    expect(actions).not.toHaveClass('justify-end');
+    expect(screen.getByRole('button', { name: 'Leave group' })).toHaveClass(
+      'w-full',
+      'h-control-lg',
+    );
+  });
+
+  it('closes on a press on the scrim, not on one inside the panel', () => {
+    const onClose = jest.fn();
+    render(<Sheet onClose={onClose} />);
+
+    fireEvent.mouseDown(screen.getByLabelText('Reason'));
+    expect(onClose).not.toHaveBeenCalled();
+
+    fireEvent.mouseDown(screen.getByTestId('modal-backdrop'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it.each(['dialog', 'sheet'] as const)(
+    'stays open as a %s after a drag from the panel onto the scrim',
+    (presentation) => {
+      const onClose = jest.fn();
+      render(<Sheet onClose={onClose} presentation={presentation} />);
+
+      fireEvent.mouseDown(screen.getByLabelText('Reason'));
+      fireEvent.mouseUp(screen.getByTestId('modal-backdrop'));
+      fireEvent.click(screen.getByTestId('modal-backdrop'));
+
+      expect(onClose).not.toHaveBeenCalled();
+    },
+  );
+
+  it('closes on Escape', () => {
+    const onClose = jest.fn();
+    render(<Sheet onClose={onClose} />);
+
+    fireEvent.keyDown(document, { key: 'Escape' });
+
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('focuses the element given by initialFocus', async () => {
+    const WithInitialFocus = () => {
+      const reasonRef = React.useRef<HTMLInputElement>(null);
+      return (
+        <Dialog
+          open
+          onClose={jest.fn()}
+          title="Report"
+          presentation="sheet"
+          initialFocus={reasonRef}
+        >
+          <input ref={reasonRef} aria-label="Reason" />
+        </Dialog>
+      );
+    };
+    render(<WithInitialFocus />);
+
+    await waitFor(() => expect(screen.getByLabelText('Reason')).toHaveFocus());
+  });
+
+  it('keeps focus inside and hides the page while open', async () => {
+    render(<Sheet />);
+    const dialog = screen.getByRole('dialog');
+    await waitFor(() =>
+      expect(dialog).toContainElement(document.activeElement as HTMLElement),
+    );
+
+    const guards = document.querySelectorAll<HTMLElement>(
+      '[data-floating-ui-focus-guard]',
+    );
+    act(() => {
+      guards[guards.length - 1].focus();
+    });
+
+    await waitFor(() =>
+      expect(dialog).toContainElement(document.activeElement as HTMLElement),
+    );
+    expect(
+      screen.queryByRole('button', { name: 'Opener' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('switches presentation while open without closing or losing focus', () => {
+    const onClose = jest.fn();
+    const { rerender } = render(<Sheet onClose={onClose} />);
+    const panel = screen.getByRole('dialog');
+    const reason = screen.getByLabelText('Reason');
+    act(() => {
+      reason.focus();
+    });
+    fireEvent.change(reason, { target: { value: 'Spam' } });
+
+    rerender(<Sheet onClose={onClose} presentation="dialog" />);
+
+    expect(screen.getByRole('dialog')).toBe(panel);
+    expect(panel).toHaveClass('rounded-parley-xl', 'max-w-dialog');
+    expect(screen.queryByTestId('dialog-grip')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Reason')).toBe(reason);
+    expect(reason).toHaveValue('Spam');
+    expect(reason).toHaveFocus();
+    expect(onClose).not.toHaveBeenCalled();
+
+    rerender(<Sheet onClose={onClose} presentation="sheet" />);
+
+    expect(screen.getByRole('dialog')).toBe(panel);
+    expect(panel).toHaveClass('rounded-t-parley-xl');
+    expect(reason).toHaveFocus();
+  });
+
+  it('returns focus to the opener when it closes', async () => {
+    const Opened = () => {
+      const [open, setOpen] = React.useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Open
+          </button>
+          <Dialog
+            open={open}
+            onClose={() => setOpen(false)}
+            title="Report"
+            presentation="sheet"
+          >
+            <input aria-label="Reason" />
+          </Dialog>
+        </>
+      );
+    };
+    render(<Opened />);
+    const opener = screen.getByRole('button', { name: 'Open' });
+
+    await act(async () => {
+      opener.focus();
+      fireEvent.click(opener);
+    });
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'Close' })).toHaveFocus(),
+    );
+    await act(async () => {
+      fireEvent.keyDown(document.activeElement as Element, { key: 'Escape' });
+    });
+
+    await waitFor(() => expect(opener).toHaveFocus());
+  });
+});

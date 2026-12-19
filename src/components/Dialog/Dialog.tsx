@@ -15,9 +15,10 @@ import { Button } from '../Button';
 import { CloseIcon } from '../Icons';
 import { FloatingLayerContext } from '../Popover/surface';
 import {
-  dialogActionsClasses,
+  dialogActionsVariants,
   dialogBodyClasses,
-  dialogOverlayClasses,
+  dialogGripClasses,
+  dialogOverlayVariants,
   dialogPanelVariants,
   dialogTitleClasses,
 } from './variants';
@@ -36,9 +37,20 @@ export interface DialogProps
   title: React.ReactNode;
   /** The body: text or form content. */
   children?: React.ReactNode;
-  /** The footer's buttons, the main action last. Without them there is no footer. */
+  /**
+   * The footer's buttons, the main action last. A sheet stacks them with the main action on top;
+   * give them `fullWidth` and `size="lg"` there. Without them there is no footer.
+   */
   actions?: React.ReactNode;
-  /** `wide` (560px) is for task dialogs such as New message; the default is 420px. */
+  /**
+   * `dialog` (default) is centred; `sheet` is attached to the bottom edge with a grip, for
+   * compact screens. A caller switches it by breakpoint; switching keeps the dialog open.
+   */
+  presentation?: 'dialog' | 'sheet';
+  /**
+   * `wide` (560px) is for task dialogs such as New message; the default is 420px. A sheet is
+   * always full width.
+   */
   size?: 'default' | 'wide';
   /** Show the close button in the title row. Defaults to `true`. */
   showCloseButton?: boolean;
@@ -67,6 +79,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
       title,
       children,
       actions,
+      presentation = 'dialog',
       size,
       showCloseButton = true,
       className,
@@ -98,7 +111,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
       <FloatingPortal>
         <FloatingOverlay
           lockScroll
-          className={dialogOverlayClasses}
+          className={dialogOverlayVariants({ presentation })}
           data-testid="modal-backdrop"
         >
           <FloatingFocusManager context={context} initialFocus={initialFocus}>
@@ -106,10 +119,20 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
               ref={mergedRef}
               aria-labelledby={titleId}
               aria-modal="true"
-              className={cn(dialogPanelVariants({ size }), className)}
+              className={cn(
+                dialogPanelVariants({ presentation, size }),
+                className,
+              )}
               {...getFloatingProps(props)}
             >
               <FloatingLayerContext.Provider value={DIALOG_LAYER}>
+                {presentation === 'sheet' && (
+                  <span
+                    aria-hidden="true"
+                    data-testid="dialog-grip"
+                    className={dialogGripClasses}
+                  />
+                )}
                 <div className="flex items-start justify-between gap-4">
                   <h2 id={titleId} className={dialogTitleClasses}>
                     {title}
@@ -130,7 +153,7 @@ export const Dialog = forwardRef<HTMLDivElement, DialogProps>(
                 {actions != null && (
                   <div
                     data-testid="dialog-actions"
-                    className={dialogActionsClasses}
+                    className={dialogActionsVariants({ presentation })}
                   >
                     {actions}
                   </div>

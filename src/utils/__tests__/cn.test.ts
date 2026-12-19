@@ -24,6 +24,9 @@ describe('cn', () => {
     expect(cn('max-w-xl', 'max-w-content-max')).toBe('max-w-content-max');
     expect(cn('max-w-empty-state', 'max-w-sm')).toBe('max-w-sm');
     expect(cn('max-w-none', 'max-w-empty-state')).toBe('max-w-empty-state');
+    expect(cn('max-w-dialog', 'max-w-sm')).toBe('max-w-sm');
+    expect(cn('max-w-dialog', 'max-w-dialog-wide')).toBe('max-w-dialog-wide');
+    expect(cn('rounded-grip', 'rounded-parley-sm')).toBe('rounded-parley-sm');
     expect(cn('min-h-10', 'min-h-touch-min')).toBe('min-h-touch-min');
     expect(cn('z-10', 'z-modal')).toBe('z-modal');
   });

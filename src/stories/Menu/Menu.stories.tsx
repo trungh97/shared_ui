@@ -17,7 +17,7 @@ import {
   MenuSeparator,
   type MenuProps,
 } from '@components/Menu';
-import { Modal } from '@components/Modal';
+import { Dialog } from '@components/Dialog';
 import { Text } from '@components/Text';
 import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from '@storybook/test';
@@ -32,7 +32,7 @@ Click, Enter, Space or ArrowDown on the trigger opens it and focuses the first i
 last). Arrow keys, Home and End move; Enter or Space chooses; Escape, an outside click, Tab or a
 choice closes it, and focus returns to the trigger. It is named by its trigger unless you give
 \`aria-label\`. It opens with a 200ms fade (none under reduced motion) and is safe inside a
-\`Modal\`. Use the toolbar's Theme to check light and dark.
+\`Dialog\`. Use the toolbar's Theme to check light and dark.
 `;
 
 const meta = {
@@ -172,18 +172,18 @@ export const WithoutIcons: Story = {
 };
 
 /**
- * A menu inside a Modal: choosing an item or clicking inside the menu keeps the modal open;
+ * A menu inside a Dialog: choosing an item or clicking inside the menu keeps the dialog open;
  * the first Escape closes only the menu.
  */
-export const InsideModal: Story = {
-  name: 'Inside a Modal',
-  render: function MenuInModal(args: MenuProps) {
+export const InsideDialog: Story = {
+  name: 'Inside a Dialog',
+  render: function MenuInDialog(args: MenuProps) {
     const [open, setOpen] = useState(false);
     const [chosen, setChosen] = useState('nothing yet');
     return (
       <>
-        <Button label="Open modal" onClick={() => setOpen(true)} />
-        <Modal open={open} onClose={() => setOpen(false)} title="Chat details">
+        <Button label="Open dialog" onClick={() => setOpen(true)} />
+        <Dialog open={open} onClose={() => setOpen(false)} title="Chat details">
           <div className="flex items-center justify-between gap-4">
             <Text variant="caption" color="ink-muted">
               Chosen: {chosen}
@@ -210,7 +210,7 @@ export const InsideModal: Story = {
               />
             </Menu>
           </div>
-        </Modal>
+        </Dialog>
       </>
     );
   },

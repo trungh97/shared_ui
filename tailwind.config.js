@@ -104,7 +104,11 @@ module.exports = {
       },
     }),
     extend: {
-      borderRadius: parleyBorderRadius,
+      borderRadius: {
+        ...parleyBorderRadius,
+        /** `grip`: the bottom sheet grip's 2px radius in Parley's Dialog CSS (no token). */
+        grip: '2px',
+      },
       /**
        * Lengths Parley's component CSS uses without a token: `4.5` 18px, the xl avatar's
        * presence dot and the switch knob's travel; `6.5` 26px, the switch track's height;
@@ -136,8 +140,16 @@ module.exports = {
        * `bubble`: a message bubble's width cap, `min(76%, 520px)` in Parley's Message CSS (no token).
        * `empty-state`: an empty state's width cap, 340px in Parley's EmptyState CSS (no token).
        * `popover`: a Popover's width cap, 300px (no Parley token).
+       * `dialog` / `dialog-wide`: a dialog's width cap, 420px or 560px for task dialogs, in Parley's
+       * Dialog CSS (no token).
        */
-      maxWidth: { bubble: 'min(76%, 520px)', 'empty-state': '340px', popover: '300px' },
+      maxWidth: {
+        bubble: 'min(76%, 520px)',
+        'empty-state': '340px',
+        popover: '300px',
+        dialog: '420px',
+        'dialog-wide': '560px',
+      },
       /** `popover`: the tallest a Popover's content grows before it scrolls (no Parley token). */
       maxHeight: { popover: '200px' },
       /** `menu`: a Menu panel's minimum width, 220px in Parley's Menu CSS (no token). */

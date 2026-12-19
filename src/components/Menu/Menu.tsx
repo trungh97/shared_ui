@@ -28,9 +28,9 @@ import { cn } from '@utils/cn';
 import { GAP } from '../Popover/Popover';
 import {
   floatingAnimationClasses,
-  floatingLayerClasses,
   floatingSurfaceClasses,
   transformOriginFor,
+  useFloatingLayerClasses,
 } from '../Popover/surface';
 import { useOutsidePress } from '../Popover/useOutsidePress';
 import { withFloatingTree } from '../Popover/withFloatingTree';
@@ -54,6 +54,7 @@ const MenuBase = forwardRef<HTMLDivElement, MenuProps>(
     const [activeIndex, setActiveIndex] = useState<number | null>(null);
     const listRef = useRef<Array<HTMLElement | null>>([]);
     const nodeId = useFloatingNodeId();
+    const layerClasses = useFloatingLayerClasses();
 
     const { refs, floatingStyles, context } = useFloating({
       nodeId,
@@ -117,7 +118,7 @@ const MenuBase = forwardRef<HTMLDivElement, MenuProps>(
                 ref={floatingRef}
                 // The caller's style is merged under floating-ui's, which positions the menu.
                 style={{ ...style, ...floatingStyles }}
-                className={cn(floatingLayerClasses, 'outline-none')}
+                className={cn(layerClasses, 'outline-none')}
                 {...floatingProps}
                 // An explicit name wins over the trigger's.
                 {...(props['aria-label'] && { 'aria-labelledby': undefined })}

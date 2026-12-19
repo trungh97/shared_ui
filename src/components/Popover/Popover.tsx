@@ -22,9 +22,9 @@ import React, { cloneElement, forwardRef, useRef, useState } from 'react';
 import { cn } from '@utils/cn';
 import {
   floatingAnimationClasses,
-  floatingLayerClasses,
   floatingSurfaceClasses,
   transformOriginFor,
+  useFloatingLayerClasses,
 } from './surface';
 import { useOutsidePress } from './useOutsidePress';
 import { withFloatingTree } from './withFloatingTree';
@@ -67,6 +67,7 @@ const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
     const [isOpen, setIsOpen] = useState(false);
     const arrowRef = useRef<SVGSVGElement>(null);
     const nodeId = useFloatingNodeId();
+    const layerClasses = useFloatingLayerClasses();
 
     const { refs, floatingStyles, context } = useFloating({
       nodeId,
@@ -119,7 +120,7 @@ const PopoverBase = forwardRef<HTMLDivElement, PopoverProps>(
               ref={floatingRef}
               // The caller's style is merged under floating-ui's, which positions the panel.
               style={{ ...style, ...floatingStyles }}
-              className={floatingLayerClasses}
+              className={layerClasses}
               {...getFloatingProps(props)}
             >
               <div

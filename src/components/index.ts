@@ -11,7 +11,7 @@ export * from './Divider';
 export * from './Popover';
 export * from './Menu';
 export * from './Skeleton';
-export * from './Modal';
+export * from './Dialog';
 export * from './Switch';
 export * from './EmptyState';
 export * from './Banner';

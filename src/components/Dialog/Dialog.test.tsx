@@ -67,6 +67,17 @@ describe('Modal', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it('prevents the default mousedown action on the backdrop only, so focus can return to the opener', () => {
+    renderModal();
+
+    const onScrim = fireEvent.mouseDown(screen.getByTestId('modal-backdrop'));
+    const inside = fireEvent.mouseDown(screen.getByLabelText('Search'));
+
+    // fireEvent returns false when the default action was prevented.
+    expect(onScrim).toBe(false);
+    expect(inside).toBe(true);
+  });
+
   it('does not call onClose on a click inside the panel', () => {
     const { onClose } = renderModal();
 
